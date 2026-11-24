@@ -4,7 +4,7 @@ import API_URL from '../services/api'
 export async function retrieveUserInfo(){
 
 const token = await getAuth0Token();
-console.log(token)
+
 
     const response = await fetch (`${API_URL}/api/getUserInfo`, {
     method: "POST",
@@ -15,6 +15,8 @@ console.log(token)
 });
 
 const userInfo = await response.json();
+
+console.log("UserInfo......", userInfo)
 
 return userInfo 
 

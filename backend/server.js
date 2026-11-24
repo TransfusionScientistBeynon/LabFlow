@@ -33,6 +33,7 @@ app.get("/api/protected", auth, (req, res) => {
 const fs = require("fs");
 const db = require('./db/connection');
 
+
 async function initDb() {
   const sql = fs.readFileSync(
     path.join(__dirname, "db", "init.sql"),
@@ -76,38 +77,135 @@ app.post('/api/esp32BarcodeInfo', async (req,res) =>{
 
   }
 
-
-
 })
 
 
 
 
-  //This route is used for obtaining the users details on login directly from the server
+async function checkIfUserAuthorised(auth0sub){
 
-app.post(`/api/getUserInfo`, auth, async (req, res) => {
-  (console.log("accessed"))
 
-  console.log(req.headers.authorization)
+  const databaseQuery = await db.query(
+    `SELECT authorisation_status from users
+    WHERE users.auth0_sub = $1`,
+    [auth0sub]
+
+  )
+
+  const authorisation_status = databaseQuery.rows[0].authorisation_status
+
+  if (authorisation_status === 'Authorised'){
+    return {
+      success: true,
+      authorisationStatus: authorisation_status 
+
+    }
+    
+
+  }else{
+    return {
+      success: false,
+      authorisation_status: authorisation_status
+
+    }
+
+  }
+
+}
+
+
+async function retrieveUserAuthorisationStatus(auth0Sub){
+
+
+  try{
+
+  const auth0UserInfo = await db.query(
+    `SELECT authorisation_status FROM users 
+    WHERE auth0_sub = $1`
+    ,[auth0Sub]
+
+  )
+
+  console.log("Debug authorisation", auth0UserInfo.rows[0].authorisation_status)
+  if (auth0UserInfo.rows[0].authorisation_status){
+
+    return{
+    success:true,
+    UserInfo: auth0UserInfo.rows[0].authorisation_status
+    }
+
+  }else{
+    return{
+      success: false,
+      UserInfo: auth0UserInfo.rows[0].authorisation_status
+
+    }
+
+  }
+
+  }catch (error){
+    console.error(error)
+    
+     return{
+      success:false,
+      message: "Failed to fetch retrieve User Info from database",
+      code: "DATABASE_FETCH_USER_ERROR"
+
+    }
+
+  }
   
-  
-    const response = await fetch(
+
+}
+
+async function requestUserInfoFromAuth0(token){
+
+  try{
+    
+    const requestUserInfo = await fetch(
             "https://labdash.uk.auth0.com/userinfo",
             {
                 headers: {
-                    Authorization: `${req.headers.authorization}`
+                    Authorization: `${token}`
                 }
             }
         );
+      
+      const response = await requestUserInfo.json()
+        console.log("Response at function", response)
 
+      return{
+        success:true,
+        message: "User Info obtained from auth0",
+        Auth0UserInfo: response
 
-const user = await response.json()
-console.log("User info", user)
+      }
 
+    }catch (error){
+      return {
+        success: false,
+        message: "Unable to obtain user Info from Auth0",
+        error: error
+      }
 
-const roles = await req.auth["https://labflow.uk/roles"];
-const labId = await req.auth["https://labflow.uk/referral_lab_id"]
-const workplaceId =  await req.auth ["https://labflow.uk/hospitalId"];
+    }
+  
+    
+
+  }
+
+async function collectAdditionalUserInfoAndCombine(userInformation, auth0UserAuthorizationInfo){
+
+    console.log(userInformation, "usr info at function")
+    console.log(auth0UserAuthorizationInfo)
+
+try{
+
+const roles = await auth0UserAuthorizationInfo["https://labflow.uk/roles"];
+const labId = await auth0UserAuthorizationInfo["https://labflow.uk/referral_lab_id"]
+const workplaceId =  await auth0UserAuthorizationInfo ["https://labflow.uk/hospitalId"];
+
+console.log("Workplace ID at function", workplaceId)
 
 const hospital = await db.query(
   `SELECT hospital_name
@@ -117,36 +215,117 @@ const hospital = await db.query(
 
 )
 
-console.log("This is the hospital Name of the user", hospital.rows[0].hospital_name)
+userInformation.role = roles
+userInformation.workplaceName = hospital.rows[0].hospital_name
+userInformation.workplaceId = workplaceId
 
-user.role = roles
-user.workplaceName = hospital.rows[0].hospital_name
-user.workplaceId = workplaceId
+return {
+  success:true,
+  message: "successfully combined auth0 information",
+  User: userInformation
 
-console.log("looook here", workplaceId)
-console.log(req.auth)
+}
 
+}catch (error){
+  return {
+    success: false,
+    message: "Unable to add role, workplaceid, workplance name or labId to request",
+    ErrorMessage: error
 
- 
-const checkUser = await db.query (
+  }
+
+}
+
+}
+
+async function checkIfUserExistsInDatabase(auth0Sub){
+
+  try{
+
+     const checkUser = await db.query (
  `SELECT * FROM users WHERE auth0_sub = $1` , 
- [user.sub]
+ [auth0Sub]
 );
 
 
 
-const currentUser = checkUser.rows[0]
+if (checkUser.rows.length >0 ) {
 
-const currentUserSub = checkUser.auth0_sub
+  return{
+  success:true,
+  message: "User already exists in Database",
+  user: checkUser.rows
 
-// If the current user is not known then add the user to the database. This prevents user duplicates and is important for the audit trail.
-if (!currentUser) {
+}
 
-  user.authorisation_status = "Authorised"
+}else{
+   return{
+  success:false,
+  message: "New User Detected"
 
-  const userData = await db.query(
-   `INSERT INTO users (auth0_sub, full_name, email, workplaceId, workplaceName,  job_role, authorisation_status)
-        VALUES ($1, $2, $3, $4, $5, $6, $7) 
+}
+
+}
+
+
+}catch (error){
+    return{
+      success: false,
+      message: "Unable to check if user exists in database",
+      ErrorMessage: error
+
+    }
+
+  }
+
+}
+
+async function amendAuthorisationStatus (userInfo , userExists){
+
+  console.log(userInfo.role == 'Admin', "Is user an admin")
+  console.log(userInfo.role)
+
+  if (!userExists.success && userInfo.role !='Admin'){
+    userInfo.authorisation_status = "Pending"
+
+     return {
+    success: true,
+    message: "Authorisation Status added, new object provided",
+    user: userInfo
+
+  }
+  }
+
+  if (!userExists.success && userInfo.role == 'Admin'){
+    userInfo.authorisation_status = "Authorised"
+
+   return {
+    success: true,
+    message: "Authorisation Status added, new object provided",
+    user: userInfo
+}
+}
+
+  if (userExists.success) {
+    return{
+    success:true,
+    message: "No amendments require user already exists",
+    user: userInfo
+    }
+
+  }
+
+ 
+
+}
+  
+
+async function insertUsersIntoDatabase(user){
+
+  try{
+  const userInsertedIntoDatabase = await db.query(
+   `INSERT INTO users (auth0_sub, full_name, email, workplaceId, workplaceName,job_role, profile_picture, authorisation_status)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
         RETURNING id`,
         [
         user.sub,
@@ -155,16 +334,165 @@ if (!currentUser) {
         user.workplaceId,
         user.workplaceName,
         user.role,
-        user.authorisation_status,
+        user.picture,
+        user.authorisation_status
       ]
 
         );
-          
+
+      console.log("Insert user into database", userInsertedIntoDatabase.rows)
+        return{
+          success: true,
+          user: user
+
+        }
+
+
+}catch (error){
+
+  console.error(error)
+  return{
+  success : false,
+  message: "Failed to enter user into database",
+  ErrorMessage: error
+
+  }
+
+}
+}
+
+  //This route is used for obtaining the users details on login directly from the server
+
+app.post(`/api/getUserInfo`, auth, async (req, res) => {
+
+  console.log("route is accessed")
+
+ const token = req.headers.authorization
+
+  const userInfoRetrievedFromAuth0 = await requestUserInfoFromAuth0(token)
+
+console.log(userInfoRetrievedFromAuth0, "info ret charlie")
+
+  if (userInfoRetrievedFromAuth0.success) {
+
+  const userInformation = userInfoRetrievedFromAuth0.Auth0UserInfo
+
+  console.log(userInformation, "At handler")
+
+  const userInfoCombined = await collectAdditionalUserInfoAndCombine(userInformation, req.auth)
+
+  console.log(userInfoCombined, "Combined Info")
+
+  if (userInfoCombined.success){
+      
+    const userExists = await checkIfUserExistsInDatabase(req.auth.sub)
+
+    console.log("Does user exist????", userExists)
+    
+    if (userExists.success){
+      console.log("Already exists - So need to decide if user is authorised", userExists.user)
+
+      const authorisationCheck = await checkIfUserAuthorised(req.auth.sub)
+
+      const userdbquery = await db.query(
+        `SELECT * FROM users 
+        WHERE users.auth0_sub = $1`
+        ,[req.auth.sub]
+
+      )
+
+      const userForFrontend =  userdbquery.rows[0]
+
+      const isAuthorised = authorisationCheck.success
+
+      if (isAuthorised){
+        return res.status(200).json({
+          message: "User successfully authorised",
+          user: userForFrontend,
+          Authorisation: isAuthorised
+
+        })
+
+      }else{
+
+
+        return res.status(400).json({
+          success: false,
+          user: userForFrontend,
+          message: "User not authorised to view lab dash",
+          authorisation: authorisationCheck.authorisation_status
+
+        })
+
       }
-  
-   
-   
-  res.json( await user)
+
+      console.log(authorisationCheck, "auth check")
+
+    }else{
+      const setAuthorisationStatus = await amendAuthorisationStatus(userInfoCombined.User, userExists)
+      
+      console.log("Set authorisation success", setAuthorisationStatus.success)
+
+      if(setAuthorisationStatus.success){
+        console.log(setAuthorisationStatus, "auth status inserted too")
+        const checkIfUsersInsertedIntoDatabase = await insertUsersIntoDatabase(setAuthorisationStatus.user)
+
+        console.log("LOOOK", checkIfUsersInsertedIntoDatabase.success)
+
+       if (checkIfUsersInsertedIntoDatabase.success){
+        const isAuthorised = await checkIfUserAuthorised(req.auth.sub)
+
+        console.log(isAuthorised, "isauthoooorised")
+
+        return res.status(200).json({
+          success: true,
+          authorisation: isAuthorised
+
+        })
+
+       }else{
+        return res.status(400).json({
+          success:false,
+          message: "User not authorised",
+          authorisation: isAuthorised,
+          authorisationStatus: isAuthorised.authorisation_status
+
+        })
+
+       }
+    
+      
+      }else{
+        return res.status(400).json({
+          success: false,
+          message: "Unable to set the users authorisation status, please contact system administrator",
+          error: error
+
+        })
+
+      }
+      //Now insert user into Database and then link to check userAuthorised Functions
+
+
+    }
+
+
+  }else{
+    return res.status(400).json({
+      userInfoCombined
+
+    })
+
+  }
+
+
+  }else{
+    return res.status(400).json({
+      message: userInfoRetrievedFromAuth0
+    })
+
+  }
+
 })
 
 
@@ -1212,6 +1540,7 @@ const searchResult = await db.query(
 
    res.status(400).json({
     message: "Search Unsuccessful. Please try again",
+    error: error
     
 
   })

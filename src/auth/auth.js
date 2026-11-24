@@ -1,5 +1,7 @@
 
 import { createAuth0Client } from "@auth0/auth0-spa-js"; //Gets functions from the auth0 library.
+ import API_URL from '../services/api.js';
+ import {retrieveUserInfo} from '../services/userInfoService';
 
 let auth0 = null;
 
@@ -41,21 +43,35 @@ export async function handleRedirect(){
 
 }
 
+
+
 export async function protectPage(){
 
-
+console.log("running")
   //Checks with auth0 if user has been authenticated or not.
+
   const isAuthenticated = await auth0.isAuthenticated();
 
+console.log(isAuthenticated, "isAuthenticated")
 
- if (isAuthenticated){
+ 
 
-  return true;
+if (isAuthenticated){
+
+const userInfo = await retrieveUserInfo()
+
+const isAuthorised = userInfo.user.authorisation_status
+
+if (isAuthorised){
+  return isAuthorised
+
+}else{
+  return isAuthorised
+
+}
+
 
  }else if (!isAuthenticated) {
-
-
-      console.log("Not authenticated - redirecting to Auth0");
 
     //This redirects the user to auth0 if the user isn't authenticated.
     //Once they authenticate auth0 redirects to the page the user was previously on (myapp)
@@ -67,9 +83,6 @@ export async function protectPage(){
   return false;
 
   }
-
- 
- // Need to reactivate this redirectUserBasedOnRole() !!!!!!!!
 
 }
 

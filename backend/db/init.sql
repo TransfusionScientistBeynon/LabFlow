@@ -6,6 +6,7 @@ email TEXT NOT NULL,
 workplaceId TEXT NOT NULL,
 workplaceName TEXT NOT NULL,
 job_role TEXT NOT NULL,
+profile_picture TEXT,
 authorisation_status TEXT NOT NULL
 ); 
 

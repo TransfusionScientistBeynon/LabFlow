@@ -7,6 +7,7 @@ import Newrequest from './components/Newrequest';
 import Hospitalview from './components/Hospitalview';
 import Successfulsubmission from './components/Successfulsubmission';
 import Failedsubmission from './components/Failedsubmission';
+import Unauthourised from './components/Unauthourised';
 
 import {retrieveUserInfo} from './services/userInfoService';
 import {protectPage} from './auth/auth';
@@ -24,44 +25,48 @@ const [successfulSubmission, setSuccessfulSubmission] = useState (false);
 
 const [unsuccessfulSubmission, setUnsuccessfulSubmission] = useState (false); 
 
-const [authenticationStatus, setAuthenticationStatus] = useState (false);
+const [authorisationStatus, setAuthorisationStatus] = useState (false);
 
 const [modalBoxState, setModalBoxState] = useState(false);
 
 
 useEffect(() => {
 
-async function decideIfUserAuthenticated(){
+async function decideIfUserAuthorised(){
 
   try{
-  const userAuthenticated = await protectPage()
+  const userAuthorised = await protectPage()
 
-    setAuthenticationStatus(userAuthenticated);
+  if (userAuthorised){
+    setAuthorisationStatus(userAuthorised)
+  }
 
+  
 
 }catch (error){
-  console.error("Authentication Failed", error);
+  console.error("Authorisation check Failed", error);
 
 }
 }
 
-decideIfUserAuthenticated()
-}, []);
+decideIfUserAuthorised()
+
+}, [authorisationStatus]);
 
 useEffect(() => {
 
 async function fetchUser(){
 
- 
-
   try {
-    const userInfo = await retrieveUserInfo();
-    setUserInfo(userInfo)
+    const userInformation = await retrieveUserInfo();
 
-     console.log("userInfo")
+    console.log(userInformation.user, "This is userInformatin")
+    setUserInfo(userInformation.user)
+
+     
 
   } catch (error) {
-    (console.error (error) )
+    console.error("An error has occurred", error)
   }
 
 }
@@ -79,13 +84,20 @@ useEffect (() => {
 
 )
 
+if (authorisationStatus !== "Authorised"){
+  return(
+    <Unauthourised/>
+
+  )
+}
 
 
   return (
    <>
-<div id="overlay" data-id="" className={authenticationStatus === true  ? "overlayInactive" : "overlayActive"} name="overlay"> </div>
 
-        
+<div id="overlay" data-id="" className={authorisationStatus === "Authorised"  ? "overlayInactive" : "overlayActive"} name="overlay"> </div>
+ 
+       
         
 {/*This is a component I've made which allows us to add the Navigation bar easily and separates the page into key components. */}
 <Navbar
