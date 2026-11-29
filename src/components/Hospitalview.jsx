@@ -10,7 +10,7 @@
  import API_URL from '../services/api';
 
  import Hospitaltable from './Hospitaltable';
- import Fullrequestview from './FullRequestview';
+ 
 
 
 function Hospitalview({currentPage, setCurrentPage, userInfo, fullRequestData, setFullRequestData} ){
