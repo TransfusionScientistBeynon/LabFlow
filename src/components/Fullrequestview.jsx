@@ -1,0 +1,162 @@
+
+import { useState, useEffect } from 'react';
+import Addcommunication from './Addcommunication';
+
+import {
+    Hospital,
+    UserRound,
+    HeartPulse,
+    ClipboardList,
+} from 'lucide-react';
+
+function Fullrequestview(fullRequestData){
+
+
+
+console.log("This is full request Data", fullRequestData.fullRequestData)
+
+const fullRequestInformation = fullRequestData.fullRequestData
+
+const [communicationLog, setCommunicationLog] = useState(false)
+
+function openCommunicationLog(){
+    setCommunicationLog(true)
+
+}
+
+function closeCommunicationLog(){
+    setCommunicationLog(false)
+
+}
+
+return (
+
+     <>
+
+<div>
+
+       <div id="sectionHeader" className="sectionHeader">
+         <h2> Full Request View </h2>
+        <span> <p> View Request Details and Log Communications </p> </span>
+
+    </div>
+
+
+    <div id="actionButtons">
+        <button className="actionsButton" onClick={!communicationLog ? openCommunicationLog : closeCommunicationLog}> Add Communication Entry </button>
+        <button id="communicationLogButton" type="button" value="View Communication Log" className="actionsButton"> Communication Log </button>
+        <button id="auditTrailButton" type="button" value="Audit Trail View" className="actionsButton"> Audit Trail </button>     
+    </div>
+
+    {communicationLog && <Addcommunication setCommunicationLog={setCommunicationLog} communicationLog = {communicationLog}/>}
+
+
+    <div id="fullRequestContainer">
+
+        
+        <div className="card">
+        
+        <div id="cardHeader" className="cardHeader">
+            <h3> <UserRound /> Patient Demographics</h3>
+            
+        </div>
+
+        <div id="cardContent" className="cardContent">
+           <strong> Forename: </strong>
+            <p> {fullRequestInformation.forename} </p>  
+            <strong> Surname: </strong> 
+            <p> {fullRequestInformation.surname} </p>
+           <strong> Date of Birth: </strong> 
+           <p> {fullRequestInformation.date_of_birth.split("T")[0]} </p>
+            <strong> Hospital Number: </strong> <p> {fullRequestInformation.hospital_number} </p>
+            <strong> NHS Number: </strong> 
+            <p> {fullRequestInformation.nhs_number} </p>
+           </div>
+
+        </div>
+        
+        
+        <div id="clinicalInformation" className="card">
+
+        <div id="cardHeader" className="cardHeader">
+            <h3> <HeartPulse /> Clinical Information </h3>
+        </div>
+
+        <div id="cardContent" className="cardContent">
+
+        <strong> Patient Stability: </strong> 
+        <p> {fullRequestInformation.patientstability}</p>
+        <strong> Bleeding or Haemolysing: </strong> 
+        <p> {fullRequestInformation.bleedingorhaemolysing}</p>
+        <strong> Clinical Details: </strong> 
+        <p> {fullRequestInformation.clinicaldetails}</p>
+        <strong> Has patient been transfused in the last three months: </strong> 
+        <p>{fullRequestInformation.patienttransfusedinlastthreemonths}</p>
+        <strong> Date transfused in the last three months: </strong> 
+        <p> {fullRequestInformation.transfusiondate}</p>
+
+        </div>
+
+        </div>
+
+        <div id="hospitalInformation" className="card">
+
+        <div id="cardHeader" className="cardHeader">
+        <h3> <Hospital /> Hospital Information </h3>
+        </div>
+
+        <div id="cardContent" className="cardContent">
+           <strong> Hospital: </strong>
+            <p>{fullRequestInformation.hospitalname}</p>
+           <strong> Laboratory Contact Number: </strong>
+            <p>{fullRequestInformation.laboratorycontactnumber}</p>
+           <strong> ABO Group:  </strong> 
+           <p>{fullRequestInformation.abogroup} </p>
+           <strong> Serological Results: </strong> 
+           <p> {fullRequestInformation.serologicalresults} </p>
+          
+        </div>
+
+         </div>
+
+        
+        <div id="testRequestInformation" className="card">
+        
+        <div id="cardHeader" className="cardHeader">
+        <h3> <ClipboardList /> Test Request Information </h3>
+        </div>
+
+        <div id="cardContent" className="cardContent">
+            <strong> Test Requested: </strong>
+             <p>{fullRequestInformation.testrequested}</p>
+           <strong> Expected Date of Sample Arrival: </strong>
+            <p>{fullRequestInformation.dateofsamplearrival}</p>
+           <strong> Expected Time of Sample Arrival: </strong>
+            <p>{fullRequestInformation.timeofsamplearrival}</p>
+           <strong> Sample Transport Method: </strong>
+            <p>{fullRequestInformation.sampletransportmethod}</p>
+           <strong> Date Test Required For: </strong>
+            <p>{fullRequestInformation.daterequested}</p>
+           <strong> Time Test Required For: </strong>
+           <p> {fullRequestInformation.timerequested}</p>
+        </div>
+
+        </div>
+
+
+    </div>
+
+    <div id="footer" className="footer">
+
+    </div>
+
+</div>
+
+
+
+</>
+)
+
+}
+
+export default Fullrequestview;

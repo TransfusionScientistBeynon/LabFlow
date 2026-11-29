@@ -21,7 +21,6 @@ app.get("/", (req, res) => {
 
 // Protected route (requires Auth0 login)
 app.get("/api/protected", auth, (req, res) => {
-  console.log("AUTH INFORMATION:", req.auth);
   res.json({
     message: "You are authenticated"
    
@@ -126,7 +125,6 @@ async function retrieveUserAuthorisationStatus(auth0Sub){
 
   )
 
-  console.log("Debug authorisation", auth0UserInfo.rows[0].authorisation_status)
   if (auth0UserInfo.rows[0].authorisation_status){
 
     return{
@@ -172,7 +170,7 @@ async function requestUserInfoFromAuth0(token){
         );
       
       const response = await requestUserInfo.json()
-        console.log("Response at function", response)
+      
 
       return{
         success:true,
@@ -196,8 +194,7 @@ async function requestUserInfoFromAuth0(token){
 
 async function collectAdditionalUserInfoAndCombine(userInformation, auth0UserAuthorizationInfo){
 
-    console.log(userInformation, "usr info at function")
-    console.log(auth0UserAuthorizationInfo)
+
 
 try{
 
@@ -205,7 +202,7 @@ const roles = await auth0UserAuthorizationInfo["https://labflow.uk/roles"];
 const labId = await auth0UserAuthorizationInfo["https://labflow.uk/referral_lab_id"]
 const workplaceId =  await auth0UserAuthorizationInfo ["https://labflow.uk/hospitalId"];
 
-console.log("Workplace ID at function", workplaceId)
+
 
 const hospital = await db.query(
   `SELECT hospital_name
@@ -282,8 +279,6 @@ if (checkUser.rows.length >0 ) {
 
 async function amendAuthorisationStatus (userInfo , userExists){
 
-  console.log(userInfo.role == 'Admin', "Is user an admin")
-  console.log(userInfo.role)
 
   if (!userExists.success && userInfo.role !='Admin'){
     userInfo.authorisation_status = "Pending"
@@ -340,7 +335,7 @@ async function insertUsersIntoDatabase(user){
 
         );
 
-      console.log("Insert user into database", userInsertedIntoDatabase.rows)
+ 
         return{
           success: true,
           user: user
@@ -365,32 +360,31 @@ async function insertUsersIntoDatabase(user){
 
 app.post(`/api/getUserInfo`, auth, async (req, res) => {
 
-  console.log("route is accessed")
+
 
  const token = req.headers.authorization
 
   const userInfoRetrievedFromAuth0 = await requestUserInfoFromAuth0(token)
 
-console.log(userInfoRetrievedFromAuth0, "info ret charlie")
 
   if (userInfoRetrievedFromAuth0.success) {
 
   const userInformation = userInfoRetrievedFromAuth0.Auth0UserInfo
 
-  console.log(userInformation, "At handler")
+
 
   const userInfoCombined = await collectAdditionalUserInfoAndCombine(userInformation, req.auth)
 
-  console.log(userInfoCombined, "Combined Info")
+  
 
   if (userInfoCombined.success){
       
     const userExists = await checkIfUserExistsInDatabase(req.auth.sub)
 
-    console.log("Does user exist????", userExists)
+   
     
     if (userExists.success){
-      console.log("Already exists - So need to decide if user is authorised", userExists.user)
+      
 
       const authorisationCheck = await checkIfUserAuthorised(req.auth.sub)
 
@@ -426,23 +420,21 @@ console.log(userInfoRetrievedFromAuth0, "info ret charlie")
 
       }
 
-      console.log(authorisationCheck, "auth check")
 
     }else{
       const setAuthorisationStatus = await amendAuthorisationStatus(userInfoCombined.User, userExists)
       
-      console.log("Set authorisation success", setAuthorisationStatus.success)
+  
 
       if(setAuthorisationStatus.success){
-        console.log(setAuthorisationStatus, "auth status inserted too")
+  
         const checkIfUsersInsertedIntoDatabase = await insertUsersIntoDatabase(setAuthorisationStatus.user)
 
-        console.log("LOOOK", checkIfUsersInsertedIntoDatabase.success)
-
+       
        if (checkIfUsersInsertedIntoDatabase.success){
         const isAuthorised = await checkIfUserAuthorised(req.auth.sub)
 
-        console.log(isAuthorised, "isauthoooorised")
+      
 
         return res.status(200).json({
           success: true,
@@ -496,41 +488,14 @@ console.log(userInfoRetrievedFromAuth0, "info ret charlie")
 })
 
 
-app.post("/api/redirectUserBasedOnRole", auth, async (req, res) => {
- /*console.log("accessed")
 
-let redirectPage = ""
-
-const role = await req.auth["https://labflow.uk/roles"];
-
-if (role.includes("Admin" || "RCI")){
-
-  redirectPage = "labView"
-  res.status(200)
-  res.json(redirectPage)
-
-}else if (role.includes("hospitalStaff")){
-  redirectPage = "hospitalView"
-  res.json(redirectPage)
-
-}else if (!role){
-res.status(400)
-res.json ("An error has occurred. Please contact system administrator")
-
-}
-
-
-*/
-})
 
 app.get('/api/loadHospitalRequests', auth, async (req, res) => {
 
 
 
-console.log("route accessed loadHospital")
-
 const userHospitalId = await req.auth ["https://labflow.uk/hospitalId"];
-console.log("this is the userHospitalId", userHospitalId)
+
 
 const response = await db.query(
 `SELECT * FROM requests JOIN patients ON requests.patients_id = patients.id WHERE requests.hospitalid = $1`,
@@ -539,13 +504,11 @@ const response = await db.query(
 
 
 );
-console.log(response.rows, "this is the response")
+
 
 res.json(response.rows)
 });
 
-//In memory storage that will act as a temporary database for the form data. This is just for demonstration purposes and should be replaced with a proper database in a production application.
-let allRequests = [];
 
 //Variable used to assign form data with request State for audit trail.
 const requestState = {
@@ -580,7 +543,7 @@ app.post('/api/formSubmit', auth, async (req, res) => {
 
   const pageData = req.body; // Get the form data from the request body
 
-  console.log("This is the pageData", pageData)
+
 
   await checkFormDataComplete(pageData)
 
@@ -674,24 +637,23 @@ if (typeof value === 'string' && value.trim() !== ''){
     }
 
     if (key === 'hospital_number'  && value.trim() != ''){
-      console.log("Check mandatory value", value)
+    
       validationCriteria.nhs_number = false;
 
     }
 
     if (key === 'nhs_number' && value.trim() != ''){
-      console.log("Check madatory", value)
+    
       validationCriteria.hospital_number = false;
 
     }
 
    
 
-console.log("val before function", validationCriteria)
+
 
 });
-console.log("val after function", validationCriteria)
-console.log("These are completed fields are function", completedFields)
+
    const requiredFields = Object.entries(validationCriteria) //Creates object into key  and values so we can iterate through it.
   .filter(([key, value]) => value === true) //Filters out results that aren't required
   .map(([key, value]) => key) //.map makes a new array from our iteration only providing the keys that we want as we no longer need the value.
@@ -703,20 +665,13 @@ console.log("These are completed fields are function", completedFields)
   completedFieldsIteration.includes(requiredParameter)
   );
 
-  console.log("These are the required fields",requiredFields)
-  console.log("these are the completed fields", completedFieldsIteration)
-  console.log("This is the areMandatoryFieldsComplete result", areMandatoryFieldsComplete)
 
   if (areMandatoryFieldsComplete){
     await checkValuesProvidedAreValid(areMandatoryFieldsComplete, completedFields,requiredFields,completedFieldsIteration)
 
   }else{
 
-    console.log("Required fields:", requiredFields);
-console.log("Completed fields:", completedFieldsIteration);
-
-console.log("Required fields array:", Array.isArray(requiredFields));
-console.log("Completed fields array:", Array.isArray(completedFieldsIteration));
+    
    
     return res.status(400).json({
      message: "Mandatory fields not completed",
@@ -733,10 +688,6 @@ console.log("Completed fields array:", Array.isArray(completedFieldsIteration));
 }
 
 async function checkValuesProvidedAreValid(areMandatoryFieldsComplete, completedFields, requiredFields, completedFieldsIteration){
-
-  console.log(completedFields)
-
-
 
   const currentDate = new Date;
   const currentTime = new Date;
@@ -764,7 +715,6 @@ const completedFieldsDateObject = new Date(completedFields.transfusion_history_d
    threeMonthsAgo.setMonth(todayDateObject.getMonth() - 3)
    
 
-console.log(patientLastTransfused)
 
 
   const valueCheck = {
@@ -784,7 +734,7 @@ console.log(patientLastTransfused)
   }
 
   if (completedFields.haemoglobin < 15 || completedFields.haemoglobin >250){
-    console.log("Invalid Haemoglobin")
+   
     valueCheck.haemoglobin = false;
     invalidErrorMessages.haemoglobin = "Hb values <15 or >250 are invalid"
   }else{
@@ -804,7 +754,7 @@ console.log(patientLastTransfused)
 
   if (combinedDateTimeSampleArrival < joinCurrentDateTime){
 
-    console.log("sample Arrival date invalid")
+
     valueCheck.date_of_sample_arrival = false;
     invalidErrorMessages.date_of_sample_arrival = "Sample cannot arrive before current date/time"
 
@@ -824,14 +774,12 @@ console.log(patientLastTransfused)
 
   }
 
-  console.log("This is date object", completedFieldsDateObject)
-  console.log("This is threeMonthsAgo", threeMonthsAgo)
+  
 
   if (completedFields.transfusion_history_date > stringAndSliceDate || completedFieldsDateObject < threeMonthsAgo ){
     valueCheck.transfusion_history_date = false;
     invalidErrorMessages.transfusion_history_date = "Transfusion Date can't be beyond today's date and must be within the last 3 months. Select 'no' if patient not transfused in the last 3 months"
-    console.log("The transfusion date failed", completedFields.transfusion_history_date)
-    console.log("stringandSliceDate", stringAndSliceDate)
+    
     
   }else{
     valueCheck.transfusion_history_date = true;
@@ -843,7 +791,7 @@ let invalidFields = []
 
  const checkWhichFieldsAreInvalid = Object.entries(valueCheck).forEach(([key,value]) => {
 
-  console.log("This is value Check", valueCheck)
+
   
     if (value === false){
 
@@ -865,12 +813,12 @@ let invalidFields = []
 async function formValidationResultHandler(areMandatoryFieldsComplete, areCompletedFieldsValid, requiredFields, completedFieldsIteration, invalidFields, invalidErrorMessages){
 
   if (areMandatoryFieldsComplete && areCompletedFieldsValid){
-    console.log("These are mandatory fields", areMandatoryFieldsComplete)
+   
 
   
 
      const checkForMerges = await checkForPossibleMergeEvents()
-  console.log("These are the merge Events", checkForMerges)
+ 
 
     if (!checkForMerges.success){
       return res.status(409).json({
@@ -1053,7 +1001,7 @@ async function checkIfPatientExists () {
 
 async function checkForPossibleMergeEvents(){
 //:: specifies type of data parameter holds
-console.log("This is pageData.mergeRequestDecision", pageData.mergeRequestDecision)
+
 if (pageData.mergeRequestDecision === ''){
   try{
   const databaseLookup = await db.query(
@@ -1116,7 +1064,7 @@ if (pageData.mergeRequestDecision === ''){
 
     const patientToMerge = pageData.mergeRequestDecision
     const wasPatientAdded = await addRequestToExistingPatient(patientToMerge, pageData)
-  console.log(wasPatientAdded, "was patient added")
+
     if (wasPatientAdded.success){
       return{
         success:true
@@ -1299,8 +1247,7 @@ async function insertRequestIntoDatabase(patientDemoData, workplaceId, workplace
 async function addRequestToExistingPatient(patientToMerge, pageData){
 
   const patientId = patientToMerge
-  console.log("This is patient id", patientId)
-  console.log("This is pageData", pageData)
+  
 
   const checkUserWorkplaceAdded = await addUserWorkplaceToRequest()
 
@@ -1401,85 +1348,6 @@ async function addRequestToExistingPatient(patientToMerge, pageData){
 });
 
 
-//First route to retrieve the stored form data. It sends the entire array of form data back to the frontend as a JSON response.
-app.post("/api/getformData", auth, async (req, res) => {
-
-  const data = req.body;
-
-  console.log(data.pageDisplayed.outstanding_requests)
-
-  console.log(req.body, "This is the data from the labView page")
-   let currentUser = req.auth
- console.log(currentUser)
-   
-//if (currentUser['https://labflow.uk/referral_lab_id'].includes ("RCI") ) {
-
-  if (data.pageDisplayed.outstanding_requests) {
-
-    const requests = await db.query(
-      `SELECT 
-        requests.id,
-        patients.forename,
-        patients.surname,
-        patients.date_of_birth,
-        patients.hospital_number,
-        patients.NHS_number,
-        requests.HospitalName,
-        requests.TestRequested,
-        requests.UnitsRequired,
-        requests.DateRequested,
-        requests.TimeRequested,
-        requests.request_status,
-        requests.created_at,
-        
-     
-        
-        patients.hospital_number,
-        patients.NHS_number
-      FROM requests JOIN patients ON requests.patients_id = patients.id 
-      WHERE requests.request_status <> 'Complete'
-      ORDER BY requests.created_at DESC`
-      
-    );
-  
-    res.json(requests.rows);
-
-  }else if (data.pageDisplayed.completedRequests){
-
-    const requests = await db.query(
-      
-      `
-      SELECT  
-        requests.id,
-        patients.forename,
-        patients.surname,
-        patients.date_of_birth,
-        patients.hospital_number,
-        patients.NHS_number,
-        requests.HospitalName,
-        requests.TestRequested,
-        requests.UnitsRequired,
-        requests.DateRequested,
-        requests.TimeRequested,
-        requests.request_status,
-        requests.created_at,
-        
-     
-        
-        patients.hospital_number,
-        patients.NHS_number
-
-        
-        FROM requests JOIN patients ON requests.patients_id = patients.id 
-        WHERE requests.request_status = 'Complete'
-      ORDER BY requests.created_at DESC
-      `
-  );
-  res.json(requests.rows);
-}
-//}
-})
-
    
 app.post("/api/myHospitalsOustandingRequestSearch", auth, async (req, res) =>{
 
@@ -1507,7 +1375,7 @@ app.post("/api/myHospitalsOustandingRequestSearch", auth, async (req, res) =>{
  const searchTerm = req.body.searchTerm
 
  const hospitalId = req.auth['https://labflow.uk/hospitalId']  
- console.log(hospitalId)
+
 
 
 try{
@@ -1559,70 +1427,63 @@ const searchResult = await db.query(
 })
 
 
+async function retrieveFullRequestData(patientId, requestId){
 
+  console.log("Patient id at function", patientId)
+  console.log("RequestId at function", requestId)
 
-
-
-// The join statement in the SQL query combines data from the requests and patients tables based on the patients_id foreign key. This allows us to retrieve both the request data and the associated patient demographics in a single query. The results are ordered by the created_at timestamp in descending order, so the most recent requests will be returned first.
-    
- 
-
-
-
-app.get('/api/getformData/fullRequestView', async (req, res) => {
-  
   try {
-    const requests = await db.query(
-      `SELECT 
-        requests.id,
-        patients.forename,
-        patients.surname,
-        patients.date_of_birth,
-        patients.hospital_number,
-        patients.NHS_number,
-        requests.PatientStability,
-        requests.BleedingOrHaemolysing,
-        requests.Hb,
-        requests.ClinicalDetails,
-        requests.PatientTransfusedInLastThreeMonths,
-        requests.TransfusionDate,
-        requests.LaboratoryContactNumber,
-        requests.ABOGroup,
-        requests.RhDGroup,
-        requests.SerologicalResults,
-        requests.AdditionalInfo,
-        requests.SpecialRequirements,
-        requests.Requester,
-        requests.request_status,
-        requests.created_at,
-        requests.HospitalName,
-        requests.TestRequested,
-        requests.UnitsRequired,
-        requests.DateRequested,
-        requests.TimeRequested,
-        requests.request_status,
-        requests.created_at,
-        requests.SampleTransportMethod,
-        requests.DateOfSampleArrival,
-        requests.TimeOfSampleArrival
-       
-      FROM requests JOIN patients ON requests.patients_id = patients.id 
-      ORDER BY requests.created_at DESC`
+    const queryRequest = await db.query(
+      `SELECT * FROM patients 
+      JOIN requests ON patients.id = requests.patients_id 
+      WHERE requests.id = $1 AND patients_id = $2`
+      ,[requestId,
+        patientId
+      ]
+      
       
     );
-  
-    // The join statement in the SQL query combines data from the requests and patients tables based on the patients_id foreign key. This allows us to retrieve both the request data and the associated patient demographics in a single query. The results are ordered by the created_at timestamp in descending order, so the most recent requests will be returned first.
 
-    res.json(requests.rows);
-    
+    return {
+      success: true,
+      message: "Full request data retrieved",
+      request: queryRequest.rows
+
+    }
   }catch (err){
     console.log(err);
-    res.status(500).json(
-      {Message: "Unable to retrieve all requests from database",
+    return {
+      Message: "Unable to retrieve all requests from database",
       fullMessage: err.message,
       fullError: err
-    })
+    }
   
+  }
+
+}
+app.post('/api/getformData/fullRequestView', async (req, res) => {
+
+console.log(req.body.fullRequestView)
+
+  const patientId = req.body.fullRequestView.patientId
+  const requestId = req.body.fullRequestView.requestId
+  
+  const requestRetrieved = await retrieveFullRequestData(patientId, requestId)
+
+  if (requestRetrieved.success){
+    return res.status(200).json({
+      requestRetrieved
+
+    })
+
+  }else{
+    return res.status(400).json({
+      success: false,
+      message: "Unable to retrieve request"
+
+
+    })
+
   }
 
 });
@@ -1633,7 +1494,7 @@ app.post('/api/validateStatusChange', auth, async (req, res) => {
   const token = req.headers.authorization
   const currentUser = req.auth.sub
 
-  console.log("This is the sub", currentUser)
+
 
   await locateUserInfo(currentUser);
   
@@ -1645,7 +1506,7 @@ app.post('/api/validateStatusChange', auth, async (req, res) => {
     );
 
     const matchingUserInfo = userInfo.rows[0];
-    console.log(matchingUserInfo, "LOOK HERE");
+   
     
     return matchingUserInfo
 
@@ -1656,24 +1517,21 @@ app.post('/api/validateStatusChange', auth, async (req, res) => {
   
   const displayName = JSON.stringify(name.full_name)
 
-  console.log("This is the displayName", displayName);
-
 
 
  
   const requestedAction = req.body.action;
   
   const buttonClicked = req.body;
-   console.log(buttonClicked)
+   
 
   const match = await locateMatchingRequest(buttonClicked);
-  console.log(match,"hey")
-  console.log("Action before update", requestedAction)
+
   
  function actionTranslationTable(requestedAction, requestState) {
 
   if (requestedAction === "statusChangeToRequestReceived"){
-    console.log("match")
+    
     return requestState.requestReceived
 
   }else if (requestedAction === "statusChangeTosampleReceived") {
@@ -1692,7 +1550,7 @@ app.post('/api/validateStatusChange', auth, async (req, res) => {
 
 } 
 
-console.log(displayName, "next to updateStatusResponse")
+
   
   let updateStatusResponse = {
     status:"",
@@ -1712,7 +1570,7 @@ console.log(displayName, "next to updateStatusResponse")
   const updatedVariables = await validateStatusChange(buttonClicked, updateStatusResponse, match)
   await updateDatabaseAndAuditTrail(updatedVariables)
 
-console.log("UpdateStatusResponse before response to frontend", updateStatusResponse)
+
 
   res.json(updateStatusResponse);
 });
@@ -1916,7 +1774,7 @@ return updateStatusResponse
 
 
 async function updateDatabaseAndAuditTrail(data){ //This is a service function that takes data from validateStatusChange and updates the request status and audit trail in the database.
-console.log("Data sent to service function", data)
+
   
 if (data.status === "invalid"){
   return;
@@ -1932,7 +1790,7 @@ if (data.status === "valid"){
   ) 
 
   const oldStatus = currentStatus.rows[0].request_status;
-  console.log("Old status is ", oldStatus)
+
     await db.query(
       `UPDATE requests
       SET request_Status = $1
@@ -1963,7 +1821,7 @@ app.get('/api/auditTrail/:requestId', async (req,res)=> {
 
 const requestId = req.params.requestId
 
-console.log(requestId, "this is the request id");
+
 
   await db.query (
   `SELECT
@@ -1992,9 +1850,9 @@ console.log(requestId, "this is the request id");
 app.post(`/api/communicationLog/:requestId`, auth, async (req,res) => {
   const communicationLogData = req.body;
   const user = req.auth.sub
-  console.log("The users name is...", user)
+
   const requestId = req.params.requestId;
-  console.log("This is the data received from the communication log page", communicationLogData)
+
 
  const logData = await db.query (`INSERT INTO communication_log (request_id, date_of_communication, time_of_communication, name_of_contact, conversation_details, action_details, submitted_by)
         VALUES ($1, $2, $3, $4, $5, $6, $7) 
@@ -2014,8 +1872,7 @@ app.post(`/api/communicationLog/:requestId`, auth, async (req,res) => {
 
 updateAuditLog(user, requestId)
     async function updateAuditLog (user, requestId){
-      console.log("THIS IS THE USER", user)
-      console.log("THIS IS THE REQUEST ID", requestId)
+      
       await db.query (`INSERT INTO audit_log (request_id, action, status_changed_from, status_changed_to, reason, changed_by)
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING id`,
@@ -2048,7 +1905,6 @@ app.get(`/api/communicationLogRetrieval/:requestId`, auth, async (req,res) => {
 
    const communicationLogData = req.body;
   const user = req.auth.sub
-  console.log("The users name is...", user)
   const requestId = req.params.requestId;
 
 const response = await db.query(`SELECT

@@ -3,11 +3,14 @@ import './App.css';
 import { useState, useEffect } from 'react';
 
 import Navbar from './components/Navbar';
+
 import Newrequest from './components/Newrequest';
 import Hospitalview from './components/Hospitalview';
-import Successfulsubmission from './components/Successfulsubmission';
+import Fullrequestview from './components/Fullrequestview';
+import Labview from './components/Labview';
 import Failedsubmission from './components/Failedsubmission';
 import Unauthourised from './components/Unauthourised';
+import Loading from './components/Loading';
 
 import {retrieveUserInfo} from './services/userInfoService';
 import {protectPage} from './auth/auth';
@@ -17,7 +20,9 @@ import {protectPage} from './auth/auth';
 function App() {
 
 
-const [userInfo, setUserInfo] = useState(null)
+const [userInfo, setUserInfo] = useState(null);
+
+const [userRole, setUserRole] = useState(null);
 
 const [currentPage, setCurrentPage] = useState("new");
 
@@ -25,9 +30,16 @@ const [successfulSubmission, setSuccessfulSubmission] = useState (false);
 
 const [unsuccessfulSubmission, setUnsuccessfulSubmission] = useState (false); 
 
-const [authorisationStatus, setAuthorisationStatus] = useState (false);
+const [authorisationStatus, setAuthorisationStatus] = useState (null);
 
 const [modalBoxState, setModalBoxState] = useState(false);
+
+
+
+const [fullRequestData, setFullRequestData] = useState(null);
+
+
+
 
 
 useEffect(() => {
@@ -84,6 +96,16 @@ useEffect (() => {
 
 )
 
+if (authorisationStatus === null){
+  return(
+    <Loading>
+
+    </Loading>
+
+  )
+
+}
+
 if (authorisationStatus !== "Authorised"){
   return(
     <Unauthourised/>
@@ -106,7 +128,8 @@ if (authorisationStatus !== "Authorised"){
   userInfo = {userInfo}
   
 />
- 
+
+
 {currentPage === 'new' && <Newrequest
    currentPage={currentPage}
    setCurrentPage={setCurrentPage}
@@ -125,8 +148,14 @@ if (authorisationStatus !== "Authorised"){
   currentPage = {currentPage}
   setCurrentPage = {setCurrentPage}
   userInfo = {userInfo}
-
+  fullRequestData = {fullRequestData}
+  setFullRequestData = {setFullRequestData}
 />}
+
+{currentPage === 'fullRequestView' && fullRequestData && (
+    <Fullrequestview fullRequestData={fullRequestData} />
+)}
+
 
 
 
@@ -138,10 +167,6 @@ setCurrentPage = {setCurrentPage}
 unsuccessfulSubmissionSubmission = {unsuccessfulSubmission}
 setUnsuccessfulSubmission = {setUnsuccessfulSubmission}/>
 }
-
-
-  
-
 </>
   )
 }
