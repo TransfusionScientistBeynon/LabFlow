@@ -2,12 +2,16 @@
 import { useState, useEffect } from 'react';
 import Addcommunication from './Addcommunication';
 
+import ClinicalBadge from './ClinicalBadge'
+
 import {
     Hospital,
     UserRound,
     HeartPulse,
     ClipboardList,
 } from 'lucide-react';
+
+
 
 function Fullrequestview(fullRequestData){
 
@@ -84,10 +88,18 @@ return (
 
         <div id="cardContent" className="cardContent">
 
-        <strong> Patient Stability: </strong> 
-        <p> {fullRequestInformation.patientstability}</p>
+         
+    
+    <strong> Patient Stability: </strong> 
+
+    <p><ClinicalBadge label={fullRequestInformation.patientstability}> 
+
+    </ClinicalBadge>
+
+    </p>
+        
         <strong> Bleeding or Haemolysing: </strong> 
-        <p> {fullRequestInformation.bleedingorhaemolysing}</p>
+        <p> <ClinicalBadge label={fullRequestInformation.bleedingorhaemolysing}/></p>
         <strong> Clinical Details: </strong> 
         <p> {fullRequestInformation.clinicaldetails}</p>
         <strong> Has patient been transfused in the last three months: </strong> 
@@ -114,6 +126,12 @@ return (
            <p>{fullRequestInformation.abogroup} </p>
            <strong> Serological Results: </strong> 
            <p> {fullRequestInformation.serologicalresults} </p>
+               <strong> Expected Date of Sample Arrival: </strong>
+            <p>{fullRequestInformation.dateofsamplearrival}</p>
+           <strong> Expected Time of Sample Arrival: </strong>
+            <p>{fullRequestInformation.timeofsamplearrival}</p>
+           <strong> Sample Transport Method: </strong>
+            <p>{fullRequestInformation.sampletransportmethod}</p>
           
         </div>
 
@@ -129,16 +147,12 @@ return (
         <div id="cardContent" className="cardContent">
             <strong> Test Requested: </strong>
              <p>{fullRequestInformation.testrequested}</p>
-           <strong> Expected Date of Sample Arrival: </strong>
-            <p>{fullRequestInformation.dateofsamplearrival}</p>
-           <strong> Expected Time of Sample Arrival: </strong>
-            <p>{fullRequestInformation.timeofsamplearrival}</p>
-           <strong> Sample Transport Method: </strong>
-            <p>{fullRequestInformation.sampletransportmethod}</p>
            <strong> Date Test Required For: </strong>
             <p>{fullRequestInformation.daterequested}</p>
            <strong> Time Test Required For: </strong>
            <p> {fullRequestInformation.timerequested}</p>
+           <strong> Current Status of Request</strong>
+           <p> <ClinicalBadge label={fullRequestInformation.request_status}> </ClinicalBadge></p>
         </div>
 
         </div>
