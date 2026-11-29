@@ -175,7 +175,7 @@ useEffect(()=>{
                })
                
         const response = await fullRequestViewDbQuery.json()
-        console.log("This is the response", response)
+        console.log("This is the response, the response", response)
         console.log(response.requestRetrieved.request[0], "This is the response")
         setFullRequestData(response.requestRetrieved.request[0])
         setViewFullRequest(true)
