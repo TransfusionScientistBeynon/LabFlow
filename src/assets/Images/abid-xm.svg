@@ -1,0 +1,68 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+
+  <!-- ABID document -->
+  <path d="M12 8 H65 L80 23 V108
+           Q80 116 72 116 H12
+           Q5 116 5 108 V16
+           Q5 8 12 8Z" fill="#FFFFFF" stroke="#233B59" stroke-width="3.5" stroke-linejoin="round"></path>
+
+  <!-- Folded corner -->
+  <path d="M65 8 V20 Q65 23 68 23 H80" fill="#DCEAF7" stroke="#233B59" stroke-width="3"></path>
+
+  <!-- ABID text -->
+  <text x="43" y="42" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#2467A5">ABID</text>
+
+  <!-- Antibody illustration -->
+  <g fill="none" stroke="#2467A5" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 51 L40 66 L40 85"></path>
+    <path d="M54 51 L40 66"></path>
+    <path d="M40 66 L40 85"></path>
+    <path d="M22 55 L34 68"></path>
+    <path d="M58 55 L46 68"></path>
+  </g>
+
+  <!-- Document text lines -->
+  <path d="M17 97 H63 M17 105 H56" stroke="#B5C5D6" stroke-width="3" stroke-linecap="round"></path>
+
+  <!-- Blood bag hanger -->
+  <path d="M98 7 V14 M89 7 H107" fill="none" stroke="#233B59" stroke-width="3" stroke-linecap="round"></path>
+
+  <!-- Blood bag body -->
+  <path d="M85 15 H111
+           Q116 15 116 21
+           V91
+           Q116 100 107 100
+           H89
+           Q80 100 80 91
+           V21
+           Q80 15 85 15Z" fill="#FFFFFF" stroke="#233B59" stroke-width="3"></path>
+
+  <!-- Blood level -->
+  <path d="M83 53
+           Q98 49 113 53
+           V90
+           Q113 97 106 97
+           H90
+           Q83 97 83 90Z" fill="#D94C55"></path>
+
+  <!-- Blood surface -->
+  <path d="M83 53 Q98 49 113 53" fill="none" stroke="#C63F4A" stroke-width="2"></path>
+
+  <!-- O negative label -->
+  <rect x="84" y="27" width="28" height="20" rx="3" fill="#EAF2FA"></rect>
+
+  <text x="98" y="40" font-family="Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#233B59">O neg</text>
+
+  <!-- Blood drop -->
+  <path d="M98 61
+           C95 67 91 71 91 75
+           A7 7 0 0 0 105 75
+           C105 71 101 67 98 61Z" fill="#FFFFFF"></path>
+
+  <!-- Blood bag connector -->
+  <path d="M91 100 V107 H105 V100" fill="#DCEAF7" stroke="#233B59" stroke-width="2.5"></path>
+
+  <path d="M95 107 V119 H101 V107" fill="#DCEAF7" stroke="#233B59" stroke-width="2.5"></path>
+
+</svg>

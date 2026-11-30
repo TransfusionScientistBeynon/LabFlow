@@ -784,26 +784,20 @@ td:last-child {
 
 /* em is used to scale the images for test requested relative to the font size of the table. If font size is 8px for instance 2em = 16px*/
 .testReqImg{
-  height:2em;  
+  height:5em;  
   width:3em;
 
 }
 
-.xmImg{
-    height:2.75em;  
-  width:3.75em;
 
-}
 
 .statusImg{
-  height:2em;  
-  width:3em;
+  height:3rem;
 
 }
 
 .statusImgSample{
-    height:4em;  
-    width:4em;
+    height:5rem;  
 
 
 }

@@ -65,10 +65,12 @@ CREATE TABLE IF NOT EXISTS requests (
 
 CREATE TABLE IF NOT EXISTS communication_log (
   id SERIAL PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patients(id),
   request_id INTEGER NOT NULL REFERENCES requests(id),
   date_of_communication DATE NOT NULL,
   time_of_communication TIME NOT NULL,
   name_of_contact TEXT NOT NULL,
+  communication_method TEXT NOT NULL,
   conversation_details TEXT NOT NULL,
   action_details TEXT NOT NULL,
   submitted_by TEXT NOT NULL,

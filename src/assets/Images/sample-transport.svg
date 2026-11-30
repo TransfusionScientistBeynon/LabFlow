@@ -1,0 +1,32 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+
+  <!-- Motion lines -->
+  <path d="M5 48H19 M8 58H16" stroke="#2467A5" stroke-width="3" stroke-linecap="round"></path>
+
+  <!-- Van body -->
+  <path d="M18 39Q18 33 25 33H78Q83 33 83 39V82H18Z" fill="#fff" stroke="#233B59" stroke-width="3.5" stroke-linejoin="round"></path>
+
+  <!-- Cab -->
+  <path d="M83 49H99L116 66V82H83Z" fill="#DCEAF7" stroke="#233B59" stroke-width="3.5" stroke-linejoin="round"></path>
+
+  <!-- Window -->
+  <path d="M88 54H97L108 67H88Z" fill="#B9D8F1" stroke="#233B59" stroke-width="2"></path>
+
+  <!-- Medical cross -->
+  <rect x="40" y="45" width="23" height="23" rx="4" fill="#EAF2FA"></rect>
+  <path d="M49 49H54V54H59V59H54V64H49V59H44V54H49Z" fill="#D94C55"></path>
+
+  <!-- Body detail -->
+  <path d="M24 74H75" stroke="#B5C5D6" stroke-width="3" stroke-linecap="round"></path>
+
+  <!-- Bumper -->
+  <path d="M18 82H116" stroke="#233B59" stroke-width="3.5" stroke-linecap="round"></path>
+
+  <!-- Wheels -->
+  <circle cx="38" cy="86" r="11" fill="#233B59"></circle>
+  <circle cx="38" cy="86" r="5" fill="#DCEAF7"></circle>
+  <circle cx="99" cy="86" r="11" fill="#233B59"></circle>
+  <circle cx="99" cy="86" r="5" fill="#DCEAF7"></circle>
+
+</svg>

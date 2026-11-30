@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import {getAuth0Token} from '../auth/auth.js';
 import API_URL from '../services/api';
 
- import abidImage from '../assets/Images/abidcall.PNG';
- import xmImage from '../assets/Images/abidxmimprove.png'
+ import abidImage from '../assets/Images/abid-call.svg';
+ import xmImage from '../assets/Images/abid-xm.svg'
  import elutionImage from '../assets/Images/Elution_Icon.png'
 
- import requestReceived from '../assets/Images/sampleInTransit.PNG'
+ import requestReceived from '../assets/Images/sample-transport.svg'
 
 import {Search} from 'lucide-react'
 
@@ -134,7 +134,7 @@ console.log("These are the hospital requests", hospitalRequests)
     <tr key={item.id} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
       <td>{item.forename} {item.surname}</td>
       <td>{item.hospitalname}</td>
-      <td> {item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="xmImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
+      <td> {item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="testReqImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
       <td>{item.unitsrequired || 'N/A' }</td>
       <td>{item.daterequested} {item.timerequested}</td>
       <td>{item.request_status === 'Request Received' ? (<img className="testReqImg" src={requestReceived}/> ) : null } </td>

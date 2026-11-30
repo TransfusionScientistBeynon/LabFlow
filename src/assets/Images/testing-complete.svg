@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Results sheet -->
+  <path d="M23 12H77L96 31V108Q96 116 88 116H23
+           Q15 116 15 108V20Q15 12 23 12Z" fill="#fff" stroke="#233B59" stroke-width="3.5" stroke-linejoin="round"></path>
+
+  <!-- Folded corner -->
+  <path d="M77 12V26Q77 31 82 31H96" fill="#DCEAF7" stroke="#233B59" stroke-width="3"></path>
+
+  <!-- Results lines -->
+  <path d="M29 43H70M29 53H63M29 63H56" stroke="#B5C5D6" stroke-width="3" stroke-linecap="round"></path>
+  <path d="M29 79H62" stroke="#2467A5" stroke-width="3" stroke-linecap="round"></path>
+
+  <!-- Test tube -->
+  <path d="M36 87V99Q36 107 44 107Q52 107 52 99V87" fill="#DCEAF7" stroke="#2467A5" stroke-width="2.5"></path>
+  <path d="M36 97H52" stroke="#2467A5" stroke-width="2"></path>
+
+  <!-- Completion tick -->
+  <circle cx="85" cy="84" r="25" fill="#2E9B70" stroke="#fff" stroke-width="3"></circle>
+  <path d="M73 84L81 92L97 74" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

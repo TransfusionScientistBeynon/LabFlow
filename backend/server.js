@@ -1847,28 +1847,142 @@ const requestId = req.params.requestId
 })
 
 
-app.post(`/api/communicationLog/:requestId`, auth, async (req,res) => {
-  const communicationLogData = req.body;
-  const user = req.auth.sub
 
-  const requestId = req.params.requestId;
+function checkFormComplete(formData){
+
+let emptyKeys = []
+
+ const formDataArrayConversion = Object.entries(formData.formData)
+
+ console.log(formDataArrayConversion, "array convert")
+
+ formDataArrayConversion.forEach(([key,value]) => {
+
+  if (typeof value !== "number" && value .split('') == ''){
+    
+    emptyKeys.push(key)
+
+  }
+
+ })
 
 
- const logData = await db.query (`INSERT INTO communication_log (request_id, date_of_communication, time_of_communication, name_of_contact, conversation_details, action_details, submitted_by)
-        VALUES ($1, $2, $3, $4, $5, $6, $7) 
+
+ if (emptyKeys.length >0 ){
+  return {
+    success: false,
+    message: "Empty Fields Present in Communication log",
+    EmptyFields: emptyKeys
+  }
+
+ }else{
+  return{
+    success: true,
+    message:"No empty fields present"
+
+  }
+
+ }
+}
+
+async function insertCommunicationLogIntoDb(formData, user){
+
+  const communicationLogData = formData.formData
+
+try{
+  const dbQuery = await db.query (`INSERT INTO communication_log (patient_id, request_id, date_of_communication, time_of_communication, name_of_contact, communication_method, conversation_details, action_details, submitted_by)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
         RETURNING id`,
         [
-        requestId,
-        communicationLogData.Date,
-        communicationLogData.Time,
-        communicationLogData.Contact_Name,
-        communicationLogData.Conversation_Details,
-        communicationLogData.Action,
+        communicationLogData.patientId,
+        communicationLogData.requestId,
+        communicationLogData.date,
+        communicationLogData.time,
+        communicationLogData.contact_name,
+        communicationLogData.communication_method,
+        communicationLogData.conversation_details,
+        communicationLogData.action_details,
         user
         
       ]
 
         );
+
+        return{
+          success:true,
+          message: "Inserted communication log into db "
+        }
+
+      }catch(error){
+        console.error(error)
+        return{
+          success:false,
+          error: error
+
+        }
+
+      }
+
+}
+app.post(`/api/communicationLog`, auth, async (req,res) => {
+  const formData = req.body;
+  const user = req.auth.sub
+
+
+  if (formData){
+
+
+    const formComplete = checkFormComplete(formData)
+
+
+    if (formComplete.success){
+
+      const checkCommunicationInsertedIntoDatabase = await insertCommunicationLogIntoDb(formData, user)
+
+    
+
+      if (checkCommunicationInsertedIntoDatabase.success){
+
+      res.status(200).json({
+        success: true,
+        message:"Communication log inserted into database"
+
+      })
+
+    }else{
+      res.status(500).json({
+        success:false,
+        error: checkCommunicationInsertedIntoDatabase.error
+
+      })
+    }
+
+
+
+    }else{
+        return res.status(400).json({
+            success:false,
+            message: "Fields are incomplete", 
+            
+
+        })
+
+    }
+
+
+    }else{
+        return res.status(400).json({
+            success:false,
+            message:"Form data not received",
+
+
+
+        })
+
+    }
+
+/*
+ 
 
 updateAuditLog(user, requestId)
     async function updateAuditLog (user, requestId){
@@ -1898,7 +2012,7 @@ updateAuditLog(user, requestId)
 
 })
 
-
+*/
 })
     
 app.get(`/api/communicationLogRetrieval/:requestId`, auth, async (req,res) => {

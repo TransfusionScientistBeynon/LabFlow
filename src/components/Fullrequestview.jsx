@@ -52,7 +52,7 @@ return (
         <button id="auditTrailButton" type="button" value="Audit Trail View" className="actionsButton"> Audit Trail </button>     
     </div>
 
-    {communicationLog && <Addcommunication setCommunicationLog={setCommunicationLog} communicationLog = {communicationLog}/>}
+    {communicationLog && <Addcommunication setCommunicationLog={setCommunicationLog} communicationLog = {communicationLog} fullRequestData = {fullRequestData}/>}
 
 
     <div id="fullRequestContainer">
