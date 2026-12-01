@@ -488,8 +488,6 @@ app.post(`/api/getUserInfo`, auth, async (req, res) => {
 })
 
 
-
-
 app.get('/api/loadHospitalRequests', auth, async (req, res) => {
 
 
@@ -508,7 +506,6 @@ const response = await db.query(
 
 res.json(response.rows)
 });
-
 
 //Variable used to assign form data with request State for audit trail.
 const requestState = {
@@ -813,9 +810,6 @@ let invalidFields = []
 async function formValidationResultHandler(areMandatoryFieldsComplete, areCompletedFieldsValid, requiredFields, completedFieldsIteration, invalidFields, invalidErrorMessages){
 
   if (areMandatoryFieldsComplete && areCompletedFieldsValid){
-   
-
-  
 
      const checkForMerges = await checkForPossibleMergeEvents()
  
@@ -1680,8 +1674,6 @@ return updateStatusResponse
 
 }    
 
-
-
 app.post('/api/validateModalReason', auth, async (req, res) => {
 
 
@@ -1725,8 +1717,6 @@ if (validationOutput.status === "valid"){
 
 });
 
-
-
  function actionTranslationTable(action, requestState) {
 
   if (action === "statusChangeToRequestReceived"){
@@ -1749,7 +1739,6 @@ if (validationOutput.status === "valid"){
 
 } 
 
-
 async function validateModalInput (reason, requestId, updateStatusResponse){
     
 if (!reason || reason === ""){
@@ -1770,8 +1759,6 @@ reason : reason
 
 return updateStatusResponse
 }
-
-
 
 async function updateDatabaseAndAuditTrail(data){ //This is a service function that takes data from validateStatusChange and updates the request status and audit trail in the database.
 
@@ -1846,8 +1833,6 @@ const requestId = req.params.requestId
 
 })
 
-
-
 function checkFormComplete(formData){
 
 let emptyKeys = []
@@ -1872,7 +1857,7 @@ let emptyKeys = []
   return {
     success: false,
     message: "Empty Fields Present in Communication log",
-    EmptyFields: emptyKeys
+    emptyFields: emptyKeys
   }
 
  }else{
@@ -1963,6 +1948,7 @@ app.post(`/api/communicationLog`, auth, async (req,res) => {
         return res.status(400).json({
             success:false,
             message: "Fields are incomplete", 
+            incompleteFields: formComplete.emptyFields
             
 
         })
@@ -2014,12 +2000,90 @@ updateAuditLog(user, requestId)
 
 */
 })
-    
-app.get(`/api/communicationLogRetrieval/:requestId`, auth, async (req,res) => {
 
-   const communicationLogData = req.body;
-  const user = req.auth.sub
-  const requestId = req.params.requestId;
+async function checkDatabaseForCommunicationLog(communicationLogIdentifiers, userSub){
+
+  try{
+
+const databaseQuery= await db.query(`SELECT *
+    FROM communication_log
+    WHERE request_id = $1 AND patient_id = $2
+    ORDER BY id ASC`,
+    [communicationLogIdentifiers.requestId, communicationLogIdentifiers.patientId]
+  )
+
+  const result = databaseQuery.rows
+
+  const retrieveSubmittedBy = await db.query(
+    `SELECT full_name FROM users
+    WHERE auth0_sub = $1`
+  ,[userSub])
+
+  const userResult = retrieveSubmittedBy.rows
+  const submittedBy = userResult[0].full_name
+
+ result.forEach(item => {
+  if (item.submitted_by){
+    item.submitted_by = submittedBy
+
+  }
+
+ })
+
+
+  console.log("Mutated result", result)
+  return{
+    success:true,
+    message: "Communication log retrieved successfully",
+    communicationLog: result
+
+  }
+
+  }catch(error){
+    console.error(error)
+    return{
+      success:false,
+      error: error
+    }
+
+}
+
+}
+    
+app.post(`/api/communicationLogRetrieval`, auth, async (req,res) => {
+
+const communicationLogIdentifiers = req.body;
+
+if (communicationLogIdentifiers){
+
+  const checkDatabaseSearch = await checkDatabaseForCommunicationLog(communicationLogIdentifiers, req.auth.sub)
+
+  if (checkDatabaseSearch.success){
+    return res.status(200).json({
+      success: true,
+      message: "Communication log retrieved successfully",
+      communicationLog: checkDatabaseSearch.communicationLog
+
+    })
+
+    }else{
+      return res.status(500).json({
+        success: false,
+        message: "Unable to retrieve communication log",
+        error: checkDatabaseSearch.error
+      })
+    }
+
+  
+
+  }
+
+})
+
+
+
+
+/*
 
 const response = await db.query(`SELECT
      communication_log.*,
@@ -2041,8 +2105,8 @@ const response = await db.query(`SELECT
     response
 
   })
+*/
 
-})
 
 // Start the server
 const PORT = process.env.PORT || 3000;

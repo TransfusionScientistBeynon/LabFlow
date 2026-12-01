@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import Addcommunication from './Addcommunication';
+import Communicationlog from './Communicationlog';
 
 import ClinicalBadge from './ClinicalBadge'
 
@@ -23,6 +24,11 @@ const fullRequestInformation = fullRequestData.fullRequestData
 
 const [communicationLog, setCommunicationLog] = useState(false)
 
+const [viewCommunications, setViewCommunications] = useState(false);
+
+const [fullRequestView, setFullRequestView] = useState(true)
+
+
 function openCommunicationLog(){
     setCommunicationLog(true)
 
@@ -32,6 +38,17 @@ function closeCommunicationLog(){
     setCommunicationLog(false)
 
 }
+
+function openCommunicationView(){
+    setViewCommunications(true)
+    closeFullRequestView()
+}
+
+function closeFullRequestView(){
+    setFullRequestView(false)
+    
+}
+
 
 return (
 
@@ -48,16 +65,16 @@ return (
 
     <div id="actionButtons">
         <button className="actionsButton" onClick={!communicationLog ? openCommunicationLog : closeCommunicationLog}> Add Communication Entry </button>
-        <button id="communicationLogButton" type="button" value="View Communication Log" className="actionsButton"> Communication Log </button>
+        <button id="communicationLogButton" type="button" value="View Communication Log" className="actionsButton" onClick={openCommunicationView}> Communication Log </button>
         <button id="auditTrailButton" type="button" value="Audit Trail View" className="actionsButton"> Audit Trail </button>     
     </div>
 
     {communicationLog && <Addcommunication setCommunicationLog={setCommunicationLog} communicationLog = {communicationLog} fullRequestData = {fullRequestData}/>}
 
-
+    {viewCommunications && <Communicationlog patientId={fullRequestData.fullRequestData.patients_id} requestId={fullRequestData.fullRequestData.id}/>}
     <div id="fullRequestContainer">
 
-        
+    
         <div className="card">
         
         <div id="cardHeader" className="cardHeader">
