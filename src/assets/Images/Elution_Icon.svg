@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" role="img" aria-labelledby="title desc">
+  <title id="title">Antibody cell with telephone</title>
+  <desc id="desc">A pale blue cell with blue Y-shaped antibodies and a red central cell, beside a red telephone handset.</desc>
+
+  <!-- Cell body -->
+  <path d="M57 20
+    C67 10 83 9 95 15
+    C107 11 120 19 123 31
+    C137 37 143 49 138 61
+    C146 73 139 87 127 91
+    C126 105 113 114 100 109
+    C89 120 72 116 65 106
+    C50 111 37 101 39 88
+    C26 79 29 64 38 56
+    C32 42 41 28 57 20Z"
+    fill="#DCEAF7" stroke="#233B59" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Cell membrane details -->
+  <path d="M48 37 C57 26 69 23 79 24
+    M112 37 C122 43 127 52 125 60
+    M119 88 C111 98 102 101 93 100
+    M51 91 C44 83 43 73 47 66"
+    fill="none" stroke="#B5C5D6" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Central red cell -->
+  <ellipse cx="86" cy="64" rx="27" ry="20" transform="rotate(17 86 64)"
+    fill="#E94B4B" stroke="#233B59" stroke-width="3.2"/>
+  <ellipse cx="86" cy="64" rx="15" ry="10" transform="rotate(17 86 64)"
+    fill="#B92F35" stroke="#A52B32" stroke-width="1.8"/>
+  <path d="M69 53 C75 47 83 45 91 47" fill="none"
+    stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Antibodies -->
+  <g fill="none" stroke="#233B59" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 16 L63 29 L63 42 M63 29 L53 22 M63 29 L72 19"/>
+    <path d="M111 20 L105 33 L105 45 M105 33 L96 25 M105 33 L115 25"/>
+    <path d="M43 75 L52 84 L52 97 M52 84 L42 79 M52 84 L61 78"/>
+    <path d="M124 68 L115 78 L115 91 M115 78 L106 73 M115 78 L125 74"/>
+    <path d="M82 101 L88 91 L88 82 M88 91 L79 96 M88 91 L98 96"/>
+  </g>
+  <g fill="none" stroke="#2467A5" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 16 L63 29 L63 42 M63 29 L53 22 M63 29 L72 19"/>
+    <path d="M111 20 L105 33 L105 45 M105 33 L96 25 M105 33 L115 25"/>
+    <path d="M43 75 L52 84 L52 97 M52 84 L42 79 M52 84 L61 78"/>
+    <path d="M124 68 L115 78 L115 91 M115 78 L106 73 M115 78 L125 74"/>
+    <path d="M82 101 L88 91 L88 82 M88 91 L79 96 M88 91 L98 96"/>
+  </g>
+
+  <!-- Small membrane vesicles -->
+  <g fill="#8ED4F4" stroke="#2467A5" stroke-width="2">
+    <circle cx="48" cy="49" r="3.2"/>
+    <circle cx="75" cy="27" r="3"/>
+    <circle cx="124" cy="48" r="3.2"/>
+    <circle cx="69" cy="105" r="3"/>
+    <circle cx="105" cy="105" r="3.2"/>
+  </g>
+
+  <!-- Telephone handset -->
+  <path d="M9 19
+    C6 15 7 11 11 8
+    L17 4 C20 2 23 3 25 6
+    L31 16 C33 19 32 22 29 24
+    L25 27 C29 36 37 44 46 48
+    L49 44 C51 41 54 40 57 42
+    L67 48 C70 50 70 54 68 57
+    L64 63 C61 67 57 68 52 66
+    C31 57 14 40 8 24
+    C7 22 8 20 9 19Z"
+    fill="#E94B4B" stroke="#233B59" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M13 13 L20 8 L27 19 L22 23
+    M50 48 L55 44 L65 51 L61 58"
+    fill="#F7B5B5" stroke="#233B59" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M15 23 C22 39 34 51 49 58"
+    fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -496,15 +496,37 @@ const userHospitalId = await req.auth ["https://labflow.uk/hospitalId"];
 
 
 const response = await db.query(
-`SELECT * FROM requests JOIN patients ON requests.patients_id = patients.id WHERE requests.hospitalid = $1`,
-[userHospitalId] 
 
 
+`SELECT 
+
+requests.*,
+patients.id AS patients_id,
+patients.forename,
+patients.surname
+
+
+FROM requests
+JOIN patients ON requests.patients_id = patients.id
+WHERE requests.hospitalId = $1
+`, [userHospitalId] 
 
 );
 
+const test = await db.query (`SELECT
+    requests.id AS request_id,
+    requests.patients_id AS request_patient_id,
+    patients.id AS actual_patient_id
+FROM requests
+LEFT JOIN patients
+    ON requests.patients_id = patients.id
+WHERE requests.id = 26;`);
 
+console.log(test.rows, "This is the test")
+
+console.log("Charlie response.rows here", response.rows)
 res.json(response.rows)
+
 });
 
 //Variable used to assign form data with request State for audit trail.
@@ -1376,10 +1398,12 @@ try{
 const searchResult = await db.query(
   `SELECT * from patients
    JOIN requests ON patients.id = requests.patients_id
-  WHERE forename ILIKE $1
+  WHERE 
+  (forename ILIKE $1
   OR surname ILIKE $1
   OR hospital_number ILIKE $1
   OR nhs_number ILIKE $1
+)
   AND hospitalid = $2
 
  
@@ -1457,7 +1481,7 @@ async function retrieveFullRequestData(patientId, requestId){
 }
 app.post('/api/getformData/fullRequestView', async (req, res) => {
 
-console.log(req.body.fullRequestView)
+console.log(req.body.fullRequestView, "This is the info from front end")
 
   const patientId = req.body.fullRequestView.patientId
   const requestId = req.body.fullRequestView.requestId
@@ -1804,13 +1828,13 @@ if (data.status === "valid"){
 
 }
 
-app.get('/api/auditTrail/:requestId', async (req,res)=> {
+app.post('/api/auditTrail', async (req,res)=> {
 
-const requestId = req.params.requestId
+const requestId = req.body.requestId.requestId
 
+try{
 
-
-  await db.query (
+  const databaseQuery = await db.query (
   `SELECT
      audit_log.*,
      users.full_name AS changed_by_name
@@ -1824,12 +1848,29 @@ const requestId = req.params.requestId
     ORDER BY audit_log.id ASC`,
     [requestId]
 
-
   )
 
-  .then (auditLogData => {
-    res.json(auditLogData)
+  const serverResponse = databaseQuery.rows
+
+  return res.status(200).json({
+    success:true,
+    message: "Audit trail retrieved successfully",
+    auditTrail: serverResponse
+
   })
+
+}catch (error){
+  console.error(error)
+
+  return res.status(500).json({
+    success:false,
+    message: "Unable to retrieve audit trail",
+    error: error
+
+  })
+
+}
+
 
 })
 

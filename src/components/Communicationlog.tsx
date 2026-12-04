@@ -109,10 +109,12 @@ return (
          <h2> Communication Log View </h2> 
     </div>
 
-    <div id="communicationLogContainer" data-id="" className="table" >
+    <div id="communicationLogContainer" data-id="" className="tableRequest" >
 
-        <table id="CommunicationLogTable">
-        <tr>
+        <table id="CommunicationLogTable" className="requestsTable">
+
+        <thead className="header">
+        
 
         <th> Date </th> 
                 <th> Time </th>
@@ -122,7 +124,9 @@ return (
                 <th> Action Details </th>
                 <th> Submitted By </th>
 
-        </tr>
+        
+
+        </thead>
 
         
         {renderCommunicationLogTable()}

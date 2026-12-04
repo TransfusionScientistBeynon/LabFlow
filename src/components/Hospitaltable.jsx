@@ -4,7 +4,7 @@ import API_URL from '../services/api';
 
  import abidImage from '../assets/Images/abid-call.svg';
  import xmImage from '../assets/Images/abid-xm.svg'
- import elutionImage from '../assets/Images/Elution_Icon.png'
+ import elutionImage from '../assets/Images/Elution_Icon.svg'
 
  import requestReceived from '../assets/Images/sample-transport.svg'
 
@@ -15,12 +15,14 @@ function Hospitaltable({currentPage, setCurrentPage, setViewFullRequest, setFull
 const [hospitalRequests, setHospitalRequests] = useState('');
 const [tableData, setTableData] = useState ('');
 const [searchTerm, setSearchTerm] = useState('');
+const [searchResults, setSearchResults] = useState(false)
 const [fullRequestView, setFullRequestView] = useState({
     patientId : null ,
     requestId : null
 
 
 });
+
 
 
 
@@ -69,7 +71,7 @@ event.preventDefault();
 
 
 
-    const searchResults = await fetch(`${API_URL}/api/myHospitalsOustandingRequestSearch`,{ //this function uses the fetch API to send a POST request to the backend server at the specified URL. It sends the formData object as a JSON string in the request body, along with the appropriate headers to indicate that the content type is JSON.
+    const search = await fetch(`${API_URL}/api/myHospitalsOustandingRequestSearch`,{ //this function uses the fetch API to send a POST request to the backend server at the specified URL. It sends the formData object as a JSON string in the request body, along with the appropriate headers to indicate that the content type is JSON.
     method:"POST",
     headers:{
         "Content-Type": "application/json",
@@ -79,6 +81,10 @@ event.preventDefault();
      body: JSON.stringify({searchTerm})
 
     })
+
+    const result = await search.json()
+
+    setSearchResults(result)
 
 }
 
@@ -110,6 +116,8 @@ if (currentPage === 'myRequests'){
 
 const result = await response.json();
 
+console.log("This is load requests result", result)
+
 setHospitalRequests(result);
 
 
@@ -126,11 +134,37 @@ useEffect(()=>{
 console.log("These are the hospital requests", hospitalRequests)
 
 
-//Only loads hospital requests when the array has info inside it
+if (searchResults){
 
-    if (hospitalRequests) {
+    
+
+
+    return searchResults.SearchResults.map((item) => (
+       <tr key={item.id} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
+      <td>{item.forename} {item.surname}</td>
+      <td>{item.hospitalname}</td>
+      <td> {item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="testReqImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
+      <td>{item.unitsrequired || 'N/A' }</td>
+      <td>{item.daterequested} {item.timerequested}</td>
+      <td>{item.request_status === 'Request Received' ? (<img className="testReqImg" src={requestReceived}/> ) : null } </td>
+    </tr>
+    
+    )
+
+    )
+
+    return;
+
+ }else if (hospitalRequests) {
+
+   hospitalRequests.forEach((item) => {
+    console.log(item.id, item.patients_id, "Charlie Look")
+
+ });
 
   return hospitalRequests.map((item) => (
+
+    
     <tr key={item.id} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
       <td>{item.forename} {item.surname}</td>
       <td>{item.hospitalname}</td>
@@ -139,9 +173,12 @@ console.log("These are the hospital requests", hospitalRequests)
       <td>{item.daterequested} {item.timerequested}</td>
       <td>{item.request_status === 'Request Received' ? (<img className="testReqImg" src={requestReceived}/> ) : null } </td>
     </tr>
+
+    
   ));
 
-  }
+
+ }
 
 }
 
@@ -149,7 +186,7 @@ console.log(renderHospitalRequestsTable(), "this is the table output")
 
 setTableData(renderHospitalRequestsTable())
 
-}, [hospitalRequests]);
+}, [hospitalRequests, searchResults]);
 
 useEffect(()=>{
 
@@ -161,6 +198,7 @@ useEffect(()=>{
 
       if (fullRequestView.patientId != null && fullRequestView.requestId != null){
           console.log("full request clicked", fullRequestView)
+          console.log("This is fullRequestView looook", fullRequestView)
 
            const fullRequestViewDbQuery = await fetch(`${API_URL}/api/getformData/fullRequestView`,{
 

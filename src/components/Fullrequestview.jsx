@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import Addcommunication from './Addcommunication';
 import Communicationlog from './Communicationlog';
+import Fullrequestviewdata from './Fullrequestviewdata';
+import Viewaudittrail from './Viewaudittrail';
 
 import ClinicalBadge from './ClinicalBadge'
 
@@ -28,26 +30,64 @@ const [viewCommunications, setViewCommunications] = useState(false);
 
 const [fullRequestView, setFullRequestView] = useState(true)
 
+const [auditTrailView, setAuditTrailView] = useState(false)
 
-function openCommunicationLog(){
-    setCommunicationLog(true)
+
+
+function communicationLogButtonHandler(){
+    if (communicationLog){
+        setCommunicationLog(false)
+        
+    }else{
+        setCommunicationLog(true)
+        setViewCommunications(false)
+        setAuditTrailView(false)
+        setFullRequestView(false)
+
+    }
 
 }
 
-function closeCommunicationLog(){
-    setCommunicationLog(false)
 
-}
 
-function openCommunicationView(){
-    setViewCommunications(true)
-    closeFullRequestView()
-}
+function communicationViewButtonHandler(){
 
-function closeFullRequestView(){
-    setFullRequestView(false)
+     if (!viewCommunications){
+        setViewCommunications(true)
+        setFullRequestView(false)
+        setAuditTrailView(false)
+        setCommunicationLog(false)
+
+    }else{
+        setViewCommunications(false);
+        openFullRequestView()
+
+    }
+    
     
 }
+
+function auditTrailButtonHandler(){
+
+    if (auditTrailView){
+        setAuditTrailView(false)
+
+    }else{
+    setAuditTrailView(true)
+    setFullRequestView(false)
+    setViewCommunications(false)
+    setCommunicationLog(false)
+
+    }
+
+}
+
+useEffect(() => {
+
+
+},[viewCommunications]
+)
+
 
 
 return (
@@ -64,124 +104,22 @@ return (
 
 
     <div id="actionButtons">
-        <button className="actionsButton" onClick={!communicationLog ? openCommunicationLog : closeCommunicationLog}> Add Communication Entry </button>
-        <button id="communicationLogButton" type="button" value="View Communication Log" className="actionsButton" onClick={openCommunicationView}> Communication Log </button>
-        <button id="auditTrailButton" type="button" value="Audit Trail View" className="actionsButton"> Audit Trail </button>     
+        <button className="actionsButton" onClick={communicationLogButtonHandler}> Add Communication Entry </button>
+        <button id="communicationLogButton" type="button" value="View Communication Log" className="actionsButton" onClick={communicationViewButtonHandler}> Communication Log </button>
+        <button id="auditTrailButton" type="button" value="Audit Trail View" className="actionsButton" onClick={auditTrailButtonHandler}> Audit Trail </button>     
     </div>
 
     {communicationLog && <Addcommunication setCommunicationLog={setCommunicationLog} communicationLog = {communicationLog} fullRequestData = {fullRequestData}/>}
 
     {viewCommunications && <Communicationlog patientId={fullRequestData.fullRequestData.patients_id} requestId={fullRequestData.fullRequestData.id}/>}
-    <div id="fullRequestContainer">
+    
+
+    {!viewCommunications && !auditTrailView && !communicationLog && <Fullrequestviewdata fullRequestInformation={fullRequestInformation}/>} 
+
+    {auditTrailView && <Viewaudittrail requestId={fullRequestInformation.id} />}
 
     
-        <div className="card">
-        
-        <div id="cardHeader" className="cardHeader">
-            <h3> <UserRound /> Patient Demographics</h3>
-            
-        </div>
-
-        <div id="cardContent" className="cardContent">
-           <strong> Forename: </strong>
-            <p> {fullRequestInformation.forename} </p>  
-            <strong> Surname: </strong> 
-            <p> {fullRequestInformation.surname} </p>
-           <strong> Date of Birth: </strong> 
-           <p> {fullRequestInformation.date_of_birth.split("T")[0]} </p>
-            <strong> Hospital Number: </strong> <p> {fullRequestInformation.hospital_number} </p>
-            <strong> NHS Number: </strong> 
-            <p> {fullRequestInformation.nhs_number} </p>
-           </div>
-
-        </div>
-        
-        
-        <div id="clinicalInformation" className="card">
-
-        <div id="cardHeader" className="cardHeader">
-            <h3> <HeartPulse /> Clinical Information </h3>
-        </div>
-
-        <div id="cardContent" className="cardContent">
-
-         
-    
-    <strong> Patient Stability: </strong> 
-
-    <p><ClinicalBadge label={fullRequestInformation.patientstability}> 
-
-    </ClinicalBadge>
-
-    </p>
-        
-        <strong> Bleeding or Haemolysing: </strong> 
-        <p> <ClinicalBadge label={fullRequestInformation.bleedingorhaemolysing}/></p>
-        <strong> Clinical Details: </strong> 
-        <p> {fullRequestInformation.clinicaldetails}</p>
-        <strong> Has patient been transfused in the last three months: </strong> 
-        <p>{fullRequestInformation.patienttransfusedinlastthreemonths}</p>
-        <strong> Date transfused in the last three months: </strong> 
-        <p> {fullRequestInformation.transfusiondate}</p>
-
-        </div>
-
-        </div>
-
-        <div id="hospitalInformation" className="card">
-
-        <div id="cardHeader" className="cardHeader">
-        <h3> <Hospital /> Hospital Information </h3>
-        </div>
-
-        <div id="cardContent" className="cardContent">
-           <strong> Hospital: </strong>
-            <p>{fullRequestInformation.hospitalname}</p>
-           <strong> Laboratory Contact Number: </strong>
-            <p>{fullRequestInformation.laboratorycontactnumber}</p>
-           <strong> ABO Group:  </strong> 
-           <p>{fullRequestInformation.abogroup} </p>
-           <strong> Serological Results: </strong> 
-           <p> {fullRequestInformation.serologicalresults} </p>
-               <strong> Expected Date of Sample Arrival: </strong>
-            <p>{fullRequestInformation.dateofsamplearrival}</p>
-           <strong> Expected Time of Sample Arrival: </strong>
-            <p>{fullRequestInformation.timeofsamplearrival}</p>
-           <strong> Sample Transport Method: </strong>
-            <p>{fullRequestInformation.sampletransportmethod}</p>
-          
-        </div>
-
-         </div>
-
-        
-        <div id="testRequestInformation" className="card">
-        
-        <div id="cardHeader" className="cardHeader">
-        <h3> <ClipboardList /> Test Request Information </h3>
-        </div>
-
-        <div id="cardContent" className="cardContent">
-            <strong> Test Requested: </strong>
-             <p>{fullRequestInformation.testrequested}</p>
-           <strong> Date Test Required For: </strong>
-            <p>{fullRequestInformation.daterequested}</p>
-           <strong> Time Test Required For: </strong>
-           <p> {fullRequestInformation.timerequested}</p>
-           <strong> Current Status of Request</strong>
-           <p> <ClinicalBadge label={fullRequestInformation.request_status}> </ClinicalBadge></p>
-        </div>
-
-        </div>
-
-
     </div>
-
-    <div id="footer" className="footer">
-
-    </div>
-
-</div>
 
 
 
