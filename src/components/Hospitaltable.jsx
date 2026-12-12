@@ -7,10 +7,38 @@ import API_URL from '../services/api';
  import elutionImage from '../assets/Images/Elution_Icon.svg'
 
  import requestReceived from '../assets/Images/sample-transport.svg'
+ import sampleReceived from '../assets/Images/Sample_Received.svg'
+ import sampleInProgress from '../assets/Images/testing-progress.svg'
+ import complete from '../assets/Images/testing-complete.svg'
+
 
 import {Search} from 'lucide-react'
 
 function Hospitaltable({currentPage, setCurrentPage, setViewFullRequest, setFullRequestData}){
+
+    const objects = {
+        people: "James, sally" ,
+        cars: "mazda, mercedes",
+        food: "apples, bananas",
+
+    }
+
+    const entries = Object.entries(objects) // creates an array into two parts into property + value
+
+    console.log(entries)
+
+    const mapping = entries.map(([key, value]) => {
+        return {key, value}
+
+    })
+
+    const cars = mapping.find((item) => {
+
+
+        return item.value.includes('mazda') 
+    })
+
+    console.log(cars)
 
 const [hospitalRequests, setHospitalRequests] = useState('');
 const [tableData, setTableData] = useState ('');
@@ -23,6 +51,24 @@ const [fullRequestView, setFullRequestView] = useState({
 
 });
 
+const sampleStatusImages = {
+    "Request Received" : requestReceived,
+    "Sample Received": sampleReceived,
+    "Sample in Progress": sampleInProgress,
+    "Complete": complete
+
+}
+
+
+
+function determineRequestStatus(requestStatus){
+   
+    return sampleStatusImages[requestStatus.trim()]
+
+  
+}
+
+
 
 
 
@@ -31,7 +77,6 @@ async function searchHospitalOutstandingRequests(event){
     
     const functionToken = await getAuth0Token();
 
-    console.log("This is the search term", searchTerm)
 
 
 
@@ -54,8 +99,7 @@ async function requestViewIdentifier(requestId, patientId){
     if (patientId !== null && requestId !== null ){
     setFullRequestView({patientId, requestId})
 
-    console.log(patientId, "patient id")
-    console.log(requestId, "request id")
+
     }
 
 }
@@ -66,7 +110,7 @@ event.preventDefault();
     
     const functionToken = await getAuth0Token();
 
-    console.log("This is the search term", searchTerm)
+   
 
 
 
@@ -103,7 +147,7 @@ const functionToken = await getAuth0Token();
 
 
 if (currentPage === 'myRequests'){
-    console.log("running")
+   
 
    const response = await fetch(`${API_URL}/api/loadHospitalRequests`,{ //this function uses the fetch API to send a POST request to the backend server at the specified URL. It sends the formData object as a JSON string in the request body, along with the appropriate headers to indicate that the content type is JSON.
     method:"GET",
@@ -116,7 +160,7 @@ if (currentPage === 'myRequests'){
 
 const result = await response.json();
 
-console.log("This is load requests result", result)
+
 
 setHospitalRequests(result);
 
@@ -131,7 +175,7 @@ useEffect(()=>{
     
  function renderHospitalRequestsTable() {
 
-console.log("These are the hospital requests", hospitalRequests)
+
 
 
 if (searchResults){
@@ -146,7 +190,7 @@ if (searchResults){
       <td> {item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="testReqImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
       <td>{item.unitsrequired || 'N/A' }</td>
       <td>{item.daterequested} {item.timerequested}</td>
-      <td>{item.request_status === 'Request Received' ? (<img className="testReqImg" src={requestReceived}/> ) : null } </td>
+      <td> <img src={determineRequestStatus(item.request_status)}/>  </td>
     </tr>
     
     )
@@ -158,7 +202,7 @@ if (searchResults){
  }else if (hospitalRequests) {
 
    hospitalRequests.forEach((item) => {
-    console.log(item.id, item.patients_id, "Charlie Look")
+   
 
  });
 
@@ -171,7 +215,7 @@ if (searchResults){
       <td> {item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="testReqImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
       <td>{item.unitsrequired || 'N/A' }</td>
       <td>{item.daterequested} {item.timerequested}</td>
-      <td>{item.request_status === 'Request Received' ? (<img className="testReqImg" src={requestReceived}/> ) : null } </td>
+      <td><img src={determineRequestStatus(item.request_status)} alt="yeet"/>  </td>
     </tr>
 
     
@@ -182,7 +226,7 @@ if (searchResults){
 
 }
 
-console.log(renderHospitalRequestsTable(), "this is the table output")
+
 
 setTableData(renderHospitalRequestsTable())
 
@@ -197,8 +241,7 @@ useEffect(()=>{
     const functionToken = await getAuth0Token();
 
       if (fullRequestView.patientId != null && fullRequestView.requestId != null){
-          console.log("full request clicked", fullRequestView)
-          console.log("This is fullRequestView looook", fullRequestView)
+         
 
            const fullRequestViewDbQuery = await fetch(`${API_URL}/api/getformData/fullRequestView`,{
 

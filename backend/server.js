@@ -200,9 +200,7 @@ try{
 
 const roles = await auth0UserAuthorizationInfo["https://labflow.uk/roles"];
 const labId = await auth0UserAuthorizationInfo["https://labflow.uk/referral_lab_id"]
-const workplaceId =  await auth0UserAuthorizationInfo ["https://labflow.uk/hospitalId"];
-
-
+const workplaceId = await auth0UserAuthorizationInfo ["https://labflow.uk/hospitalId"]
 
 const hospital = await db.query(
   `SELECT hospital_name
@@ -224,6 +222,7 @@ return {
 }
 
 }catch (error){
+  console.error(error)
   return {
     success: false,
     message: "Unable to add role, workplaceid, workplance name or labId to request",
@@ -281,7 +280,7 @@ async function amendAuthorisationStatus (userInfo , userExists){
 
 
   if (!userExists.success && userInfo.role !='Admin'){
-    userInfo.authorisation_status = "Pending"
+    userInfo.authorisation_status = "Authorised"   //NEEED TO CHANGE THIS LINE INIT
 
      return {
     success: true,
@@ -301,11 +300,23 @@ async function amendAuthorisationStatus (userInfo , userExists){
 }
 }
 
-  if (userExists.success) {
+  if (userExists.success && userInfo.authorisationStatus === 'Authorised') {
     return{
     success:true,
     message: "No amendments require user already exists",
     user: userInfo
+    }
+  
+  
+
+  }
+
+  if (userExists.success && userInfo.authorisationStatus !== 'Authorised'){
+    return{
+      success: false,
+      message: "User not authorised and already exists in database",
+      user: userInfo
+
     }
 
   }
@@ -318,6 +329,7 @@ async function amendAuthorisationStatus (userInfo , userExists){
 async function insertUsersIntoDatabase(user){
 
   try{
+
   const userInsertedIntoDatabase = await db.query(
    `INSERT INTO users (auth0_sub, full_name, email, workplaceId, workplaceName,job_role, profile_picture, authorisation_status)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) 
@@ -522,9 +534,6 @@ LEFT JOIN patients
     ON requests.patients_id = patients.id
 WHERE requests.id = 26;`);
 
-console.log(test.rows, "This is the test")
-
-console.log("Charlie response.rows here", response.rows)
 res.json(response.rows)
 
 });
@@ -1363,6 +1372,66 @@ async function addRequestToExistingPatient(patientToMerge, pageData){
 
 });
 
+app.post("/api/tableRequestSearch", auth, async (req,res) =>{
+
+
+  const searchTerm = req.body.searchTerm
+
+  console.log(searchTerm, "This is search term")
+   const hospitalId = req.auth['https://labflow.uk/hospitalId']  
+
+   const filterStatus = req.body.filterStatus
+
+try{
+  const searchResult = await db.query(
+  `SELECT * from patients
+
+   JOIN requests ON patients.id = requests.patients_id
+   JOIN workplaces ON requests.hospitalid = workplaces.id
+
+
+  
+  WHERE
+  
+  (forename ILIKE $1
+  OR surname ILIKE $1
+  OR hospital_number ILIKE $1
+  OR nhs_number ILIKE $1
+)
+  AND workplaces.associated_referral_lab_id  = $2
+  AND CASE 
+  WHEN $3 = 'Incomplete' THEN requests.request_status IN ('Request Received', 'Sample Received', 'Sample in Progress')
+  WHEN $3 = 'All Requests' THEN requests.request_status IN ('Request Received', 'Sample Received', 'Sample in Progress', 'Completed')
+  ELSE requests.request_status = $3
+  END
+   `
+  , [`%${searchTerm}%`,
+    hospitalId, filterStatus
+  ]
+
+  //The percentages around the search Term act as a wildcard, they tell SQL that we are looking for any request that contains the word charlie
+
+)
+
+ res.status(200).json({
+    message: "Search successful",
+    queriesReturned: searchResult.rows.length,
+    SearchResults: searchResult.rows
+ })
+
+}catch(error){
+  console.error(error)
+
+   res.status(400).json({
+    message: "Search Unsuccessful. Please try again",
+    error: error
+    
+
+  })   
+
+}
+
+})
 
    
 app.post("/api/myHospitalsOustandingRequestSearch", auth, async (req, res) =>{
@@ -1416,8 +1485,11 @@ const searchResult = await db.query(
 
 )
 
+console.log(searchResult.rows.length, "Results returned")
+
  res.status(200).json({
     message: "Search successful",
+    queriesReturned: searchResult.rows.length,
     SearchResults: searchResult.rows
  })
 
@@ -1443,6 +1515,81 @@ const searchResult = await db.query(
 }
 
 })
+
+
+
+
+app.post(`/api/loadReferralRequests`, auth, async (req, res) =>{
+
+  const userRole = req.auth['https://labflow.uk/roles']
+  const filterStatus = req.body.filterStatus
+
+  
+
+
+  if (userRole.includes("BMS-ReferralLab")){
+    const userReferralId = await req.auth ["https://labflow.uk/hospitalId"];
+
+
+  }
+
+const userWorkplaceId = await db.query (`SELECT
+
+users.workplaceid FROM users
+
+WHERE users.auth0_sub = $1 
+`,[req.auth.sub]
+)
+
+const numberWorkplaceId = Number(userWorkplaceId.rows[0].workplaceid)
+
+
+
+
+try{
+const response = await db.query(
+
+`SELECT 
+
+requests.*,
+patients.id AS patients_id,
+patients.forename,
+patients.surname
+
+FROM requests
+JOIN patients ON requests.patients_id = patients.id
+JOIN workplaces ON requests.hospitalid = workplaces.id
+
+WHERE workplaces.associated_referral_lab_id = $1 
+AND 
+CASE 
+WHEN $2 = 'Incomplete' THEN requests.request_status IN ('Request Received', 'Sample Received', 'Sample in Progress')
+WHEN $2 = 'All Requests' THEN requests.request_status IN ('Request Received', 'Sample Received', 'Sample in Progress', 'Completed')
+ELSE
+requests.request_status = $2
+END
+
+
+`, [numberWorkplaceId, filterStatus] 
+
+
+
+);
+
+console.log(response.rows.length, "this is length")
+
+
+res.json(response.rows)
+}catch(error){
+  console.error(error)
+ 
+
+}
+
+})
+
+
+
 
 
 async function retrieveFullRequestData(patientId, requestId){
@@ -1483,8 +1630,11 @@ app.post('/api/getformData/fullRequestView', async (req, res) => {
 
 console.log(req.body.fullRequestView, "This is the info from front end")
 
+
+
   const patientId = req.body.fullRequestView.patientId
   const requestId = req.body.fullRequestView.requestId
+
   
   const requestRetrieved = await retrieveFullRequestData(patientId, requestId)
 
@@ -1880,8 +2030,6 @@ let emptyKeys = []
 
  const formDataArrayConversion = Object.entries(formData.formData)
 
- console.log(formDataArrayConversion, "array convert")
-
  formDataArrayConversion.forEach(([key,value]) => {
 
   if (typeof value !== "number" && value .split('') == ''){
@@ -2071,8 +2219,6 @@ const databaseQuery= await db.query(`SELECT *
 
  })
 
-
-  console.log("Mutated result", result)
   return{
     success:true,
     message: "Communication log retrieved successfully",
