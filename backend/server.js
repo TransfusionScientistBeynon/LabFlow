@@ -1384,9 +1384,16 @@ app.post("/api/tableRequestSearch", auth, async (req,res) =>{
 
 try{
   const searchResult = await db.query(
-  `SELECT * from patients
+  `SELECT 
 
-   JOIN requests ON patients.id = requests.patients_id
+requests.*,
+patients.id AS patients_id,
+patients.forename,
+patients.surname
+
+FROM requests
+
+   JOIN patients ON requests.patients_id = patients.id
    JOIN workplaces ON requests.hospitalid = workplaces.id
 
 
@@ -1631,7 +1638,6 @@ app.post('/api/getformData/fullRequestView', async (req, res) => {
 console.log(req.body.fullRequestView, "This is the info from front end")
 
 
-
   const patientId = req.body.fullRequestView.patientId
   const requestId = req.body.fullRequestView.requestId
 
@@ -1656,197 +1662,204 @@ console.log(req.body.fullRequestView, "This is the info from front end")
 
 });
 
+async function checkStatusOfCurrentRequest(patientId, requestId){
+
+  const dbquery = await db.query(
+    `SELECT requests.request_status FROM requests
+    JOIN patients ON requests.patients_id = patients.id
+
+    WHERE 
+    patients.id = $1 AND requests.id = $2
+    `
+    , [patientId, requestId]
+
+
+  )
+
+
+  const currentRequestStatus = dbquery.rows[0].request_status
+   return{
+    success:true,
+    currentStatus: currentRequestStatus
+
+   }
+   
+
+}
+
+async function checkStatusChangeValid(userAction, patientId, requestId, currentStatus){
+
+  const userActionTranslation = {
+    "Start Testing" : "Sample in Progress",
+    "Finish Testing" : "Completed"
+
+  }
+
+  const proposedStatusChange = userActionTranslation[userAction]
+
+  const orderOfStatusTransitions = ["Request Received","Sample Received","Sample in Progress", "Completed"]
+
+  const proposedStatusIndex = orderOfStatusTransitions.findIndex((item) => {
+    return item === proposedStatusChange;
+
+  })
+
+  const currentStatusIndex = orderOfStateTransition.findIndex((item)=>{
+    return item === currentStatus
+
+  })
+
+  if (proposedStatusIndex < currentStatusIndex){
+    return{
+      success:false,
+      message: "Invalid Status",
+      currentStatus: currentStatus,
+      proposedStatus: proposedStatusChange
+
+    }
+
+  }else{
+    return{
+      success: true,
+      currentStatus: currentStatus,
+      statusChangeTo: orderOfStatusTransitions[proposedStatusIndex]
+
+    }
+
+  }
+
+}
+
+async function updateRequestStatus(patientId, requestId, statusChange){
+
+  try{
+
+    const currentStatusQuery = await db.query(
+      `SELECT 
+      requests.request_status FROM requests
+      
+      JOIN patients ON requests.patients_id = patients.id
+      WHERE requests.id = $2 AND 
+      requests.patients_id = $1 AND
+      patients.id = $1`
+    , [patientId, requestId]
+    )
+
+    const currentStatus = currentStatusQuery.rows[0].request_status
+
+    const dbquery =
+      await db.query(
+      `UPDATE requests
+
+      SET request_status = $1
+
+      
+      
+      WHERE 
+      patients_id = $2 AND
+      id = $3
+        `,
+      [statusChange, patientId, requestId] 
+
+    )
+
+   return{
+    success:true,
+    currentStatus: currentStatus,
+    statusChangedTo: statusChange,
+    message: "Status updated in database"
+
+   } 
+
+  }catch(error){
+    console.error(error)
+    return{
+      success:false,
+      message: "Database failure"
+
+    }
+
+  }
+
+}
+
+async function updateStatusChangeInAuditTrail(userSub, statusChangedFrom, statusChangedTo, patientId, request){
+  const reasonsForChange = ["Sample Received", "Testing started", "Testing Finished"]
+
+  const action = `User status update from "${statusChangedFrom}" to  "${statusChangedTo}"`
+  const reason = "Sample Status Update"
+
+
+  const dbStatusChange = await db.query(
+    `INSERT INTO audit_log (patients_id, request_id,  action, reason, changed_by )
+    VALUES ($1, $2, $3, $4, $5)
+    RETURNING id
+    `
+    ,
+    [patientId, request, action, reason, userSub]
+
+  )
+
+}
+
+
 // A route to update the status of a request. 
 app.post('/api/validateStatusChange', auth, async (req, res) => {
 
-  const token = req.headers.authorization
-  const currentUser = req.auth.sub
+const patientId = req.body.patientId
+const requestId = req.body.requestId
+const userAction = req.body.userAction
+const userRole = req.auth["https://labflow.uk/roles"]
 
 
+if (userRole.includes("BMS-ReferralLab")){
 
-  await locateUserInfo(currentUser);
+  const statusOfCurrentRequest = await checkStatusOfCurrentRequest(patientId, requestId)
   
-  async function locateUserInfo(currentUser){
-    const userInfo = await db.query(
-      `SELECT * FROM users WHERE auth0_sub = $1`,
-      [currentUser]
+  if (statusOfCurrentRequest.success){
 
-    );
+    const currentStatus = statusOfCurrentRequest.currentStatus
 
-    const matchingUserInfo = userInfo.rows[0];
+    const statusChangeValid = await checkStatusChangeValid(userAction, patientId, requestId, currentStatus)
    
-    
-    return matchingUserInfo
+    if (statusChangeValid.success){
 
-  }  
+      const requestStatusUpdated = await updateRequestStatus(patientId, requestId, statusChangeValid.statusChangeTo)
 
-  const name = await locateUserInfo(currentUser)
+      if (requestStatusUpdated.success){
+            
+      const statusChangeUpdatedInAuditTrail = updateStatusChangeInAuditTrail(req.auth.sub, requestStatusUpdated.currentStatus, requestStatusUpdated.statusChangedTo, patientId, requestId)
 
-  
-  const displayName = JSON.stringify(name.full_name)
+      }else{
+        return res.status(400).json({
+          success:false,
+          message: "Unable to update request status"
+        })
 
+      }
 
+    }else{
+    return res.status(400).json({
+    success: "False",
+    message: "Invalid status change"
+ })
 
- 
-  const requestedAction = req.body.action;
-  
-  const buttonClicked = req.body;
+    }
+
+  }else{
+    return res.status(400).json({
+      success:false,
+      message: "Unable to determine status of current request"
+
+    })
+
+  }
    
+}
 
-  const match = await locateMatchingRequest(buttonClicked);
-
-  
- function actionTranslationTable(requestedAction, requestState) {
-
-  if (requestedAction === "statusChangeToRequestReceived"){
-    
-    return requestState.requestReceived
-
-  }else if (requestedAction === "statusChangeTosampleReceived") {
-    
-    return requestState.requestSampleReceived
-
-  }else if (requestedAction === "statusChangeToSampleInProgress"){
-
-    return requestState.requestInProgress
-      
-
-  
-  }else if (requestedAction === "statusChangeToRequestComplete"){
-     return requestState.requestComplete
-  }
-
-} 
-
-
-  
-  let updateStatusResponse = {
-    status:"",
-    message:"",
-    requestedAction,
-    reason: "Reason not required",
-    requestId: match.id,
-    oldMatchStatus: match.request_status,
-    newMatchStatus: actionTranslationTable(requestedAction, requestState) ,
-    ChangedBy: req.auth.sub
-  
-  }
-
-
-  
-
-  const updatedVariables = await validateStatusChange(buttonClicked, updateStatusResponse, match)
-  await updateDatabaseAndAuditTrail(updatedVariables)
-
-
-
-  res.json(updateStatusResponse);
 });
 
-async function locateMatchingRequest(buttonClicked){
-      const result = await db.query(
-      'SELECT * FROM requests WHERE id = $1',
-       [buttonClicked.id]
-         
-    );
-    const matchingRequest = result.rows[0];
 
-    return matchingRequest;
-  }
-
-
- async function validateStatusChange(buttonClicked, updateStatusResponse, match ){
-  await locateMatchingRequest(buttonClicked);
-  await match;
-
-    if (buttonClicked.action === 'statusChangeToRequestReceived' &&
-      (
-      match.request_status === requestState.requestReceived ||
-      match.request_status === requestState.requestSampleReceived ||
-      match.request_status === requestState.requestInProgress ||
-      match.request_status === requestState.requestComplete
-    )
-   ){ updateStatusResponse.status = "invalid"
-       updateStatusResponse.message = "Invalid request. Please provide reason"
-       updateStatusResponse.requestAction = buttonClicked.action;
-       
-
-       return updateStatusResponse
-
-      
-
-  }else if (buttonClicked.action === 'statusChangeTosampleReceived' && 
-
-      (
-      match.request_status === requestState.requestSampleReceived ||
-      match.request_status === requestState.requestInProgress ||
-      match.request_status === requestState.requestComplete
-    )
-    ){
-        
-        updateStatusResponse.status = "invalid"
-        updateStatusResponse.message = "Invalid request. Please provide reason"
-        updateStatusResponse.requestAction = buttonClicked.action;
-        
-
-      return updateStatusResponse
-
-
-    }else if (buttonClicked.action === 'statusChangeTosampleReceived') {
-      updateStatusResponse.status = "valid"
-      updateStatusResponse.message = "Valid request. Transition accepted" 
-      updateStatusResponse.requestAction = buttonClicked.action;
-      updateStatusResponse.newMatchStatus = requestState.requestSampleReceived
-      
-      return updateStatusResponse
-
-    }else if  (buttonClicked.action === 'statusChangeToSampleInProgress' &&
-      (
-      match.request_status === requestState.requestInProgress ||
-      match.request_status === requestState.requestComplete
-    )
-  ){
-     updateStatusResponse.status = "invalid"
-    updateStatusResponse.message = "Invalid request. Please provide reason"
-    updateStatusResponse.requestAction = buttonClicked.action;
-    return updateStatusResponse
-
-
-  }else if (buttonClicked.action === 'statusChangeToSampleInProgress'){
-
-      
-      updateStatusResponse.status = "valid"
-      updateStatusResponse.message = "Valid request. Transition accepted" 
-      updateStatusResponse.requestAction = buttonClicked.action;
-      updateStatusResponse.newMatchStatus = requestState.requestInProgress
-      return updateStatusResponse
-
-  }else if  (buttonClicked.action === 'statusChangeToRequestComplete' &&
-  (
-      match.request_status === requestState.requestComplete
-    )
-
-  ){
-    updateStatusResponse.status = "invalid"
-        updateStatusResponse.message = "Invalid request. Please provide reason"
-        updateStatusResponse.requestAction = buttonClicked.action;
-        return updateStatusResponse
-
-  }else if (buttonClicked.action === 'statusChangeToRequestComplete'){
-
-      updateStatusResponse.status = "valid"
-      updateStatusResponse.message = "Valid request. Transition accepted" 
-      updateStatusResponse.requestAction = buttonClicked.action;
-      updateStatusResponse.newMatchStatus = requestState.requestComplete
-
-       
-      
-      return updateStatusResponse
-
-  }
-return updateStatusResponse
-
-}    
 
 app.post('/api/validateModalReason', auth, async (req, res) => {
 
@@ -1934,53 +1947,11 @@ reason : reason
 return updateStatusResponse
 }
 
-async function updateDatabaseAndAuditTrail(data){ //This is a service function that takes data from validateStatusChange and updates the request status and audit trail in the database.
-
-  
-if (data.status === "invalid"){
-  return;
-
-}
-
-if (data.status === "valid"){
-
-  const currentStatus = await db.query (
-    `SELECT * FROM requests WHERE id=$1`,
-    [data.requestId]
-
-  ) 
-
-  const oldStatus = currentStatus.rows[0].request_status;
-
-    await db.query(
-      `UPDATE requests
-      SET request_Status = $1
-      WHERE id = $2`,
-      [data.newMatchStatus,data.requestId] 
-
-    )
-      await db.query(
-        `INSERT INTO audit_log (request_id, action, status_changed_from, status_changed_to, reason, changed_by)
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING id `,
-        [
-          data.requestId,
-          data.requestedAction,
-          oldStatus,
-          data.newMatchStatus,
-          data.reason,
-          data.ChangedBy
-        ]
-      )
-     
-  
-  }
-
-}
-
 app.post('/api/auditTrail', async (req,res)=> {
 
 const requestId = req.body.requestId.requestId
+
+console.log(requestId)
 
 try{
 
@@ -1993,7 +1964,7 @@ try{
      LEFT JOIN users
      ON
       audit_log.changed_by = users.auth0_sub
-      WHERE audit_log.request_Id = $1
+      WHERE audit_log.request_Id = $1 
 
     ORDER BY audit_log.id ASC`,
     [requestId]
@@ -2095,9 +2066,11 @@ try{
 
         }
 
-      }
+  
+}
 
 }
+
 app.post(`/api/communicationLog`, auth, async (req,res) => {
   const formData = req.body;
   const user = req.auth.sub

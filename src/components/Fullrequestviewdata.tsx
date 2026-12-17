@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import ClinicalBadge from './ClinicalBadge'
+import API_URL from '../services/api';
 
 import {
     Hospital,
@@ -8,6 +9,7 @@ import {
     HeartPulse,
     ClipboardList,
 } from 'lucide-react';
+import { getAuth0Token } from '../auth/auth';
 
 type fullRequestInformationProps = {
 
@@ -41,7 +43,62 @@ type fullRequestInformationProps = {
 
 function Fullrequestviewdata({fullRequestInformation} : fullRequestInformationProps) {
 
-    console.log(fullRequestInformation, "This is full request Information", fullRequestInformation)
+    console.log("This is full request Information", fullRequestInformation)
+
+const requestId = fullRequestInformation.id
+const patientId = fullRequestInformation.patients_id
+
+determineStatusUpdateButton()
+function determineStatusUpdateButton(){
+
+    const statuses = ["Request Received", "Sample Received", "Sample in Progress", "Completed"]
+
+    const orderOfStatusTransition = ["Request Received", "Sample Received", "Sample in Progress", "Completed"]
+
+    const userActions = ["", "Start Testing", "Finish Testing"]
+
+    const statusToReturn = statuses.findIndex((item)=> {
+        return item === fullRequestInformation.request_status
+
+    })
+
+    console.log("This is status to return", statusToReturn)
+
+    if (statusToReturn !== 0 || statusToReturn !== 3){
+        return(
+            <button className="button" type="submit" onClick={()=> submitStatusChange(userActions[statusToReturn])}> {userActions[statusToReturn]} </button>
+        )  
+
+    }
+
+}
+
+    async function submitStatusChange(userAction){
+        const token = await getAuth0Token()
+
+        console.log("This is the users action", userAction)
+        const statusChangeUpdate = await fetch(`${API_URL}/api/validateStatusChange`, {
+
+            method:"POST",
+    headers:{
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+
+    },
+     body: JSON.stringify({userAction, requestId, patientId})
+
+    })
+
+    const serverResponse = await statusChangeUpdate.json()
+    console.log(serverResponse, "Response of server")
+
+    if (serverResponse.success){
+       // window.location.reload()
+
+    }
+    }
+
+    console.log("This is my info" , fullRequestInformation.request_status)
 
     const requestInfo = fullRequestInformation
     return(
@@ -145,6 +202,7 @@ function Fullrequestviewdata({fullRequestInformation} : fullRequestInformationPr
                  <p> {fullRequestInformation.timerequested}</p>
                  <strong> Current Status of Request</strong>
                  <p> <ClinicalBadge label={fullRequestInformation.request_status}> </ClinicalBadge></p>
+                  {determineStatusUpdateButton()} 
               </div>
       </div>
 

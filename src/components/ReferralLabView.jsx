@@ -9,13 +9,21 @@
 
  import API_URL from '../services/api';
 
+ import Fullrequestview from '../components/Fullrequestview';
  import ReferralLabTable from './ReferralLabTable';
+
+
  
 
 
 function ReferralLabView({currentPage, setCurrentPage, userInfo, fullRequestData, setFullRequestData, viewFullRequest, setViewFullRequest} ){
 
 console.log(setViewFullRequest, "This is setViewFullRequest in ReferralLabView")
+
+console.log(viewFullRequest, "State of viewFullRequest at referralLabView")
+
+console.log(fullRequestData, "state of fullRequestData")
+
 
 
 return(
@@ -25,10 +33,16 @@ return(
  <div>
 
     {!viewFullRequest &&
-    <ReferralLabTable currentPage={currentPage} setCurrentPage={setCurrentPage} setViewFullRequest={setViewFullRequest} setFullRequestData={setFullRequestData}/>
+    <ReferralLabTable currentPage={currentPage} setCurrentPage={setCurrentPage} setViewFullRequest={setViewFullRequest} setFullRequestData={setFullRequestData} fullRequestData={fullRequestData}/>
     }
 
+    {viewFullRequest && fullRequestData && (
+    <Fullrequestview fullRequestData={fullRequestData} />
+    )}
+
     </div>
+
+
 
 </>
 )

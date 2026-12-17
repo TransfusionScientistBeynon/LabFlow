@@ -2,7 +2,8 @@ function ClinicalBadge({ label }) {
 
 const greenBadge = 
 ["Stable",
-"Neither",]
+"Neither",
+"Completed"]
 
 
 
@@ -17,8 +18,10 @@ const yellowBadge =
 
 [
 "Request Received",
+"Sample Received",
 "Pending",
-"Sample in Progress"
+"Sample in Progress",
+
 ]
 
 

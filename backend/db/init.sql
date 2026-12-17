@@ -83,10 +83,9 @@ CREATE TABLE IF NOT EXISTS communication_log (
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id SERIAL PRIMARY KEY,
+  patients_id INTEGER NOT NULL REFERENCES patients(id),
   request_id INTEGER NOT NULL REFERENCES requests(id),
   action TEXT NOT NULL,
-  status_changed_from TEXT NOT NULL,
-  status_changed_to TEXT NOT NULL,
   reason TEXT NOT NULL,
   changed_by TEXT NOT NULL,
   changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

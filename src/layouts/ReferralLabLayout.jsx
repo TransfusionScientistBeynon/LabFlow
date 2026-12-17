@@ -21,6 +21,7 @@ const [fullRequestData, setFullRequestData] = useState(null);
 const [viewFullRequest, setViewFullRequest] = useState(false);
 
 
+
 useEffect (() => {
 
 
@@ -47,18 +48,18 @@ useEffect (() => {
   
 />
 
-<ReferralLabView currentPage={currentPage} setFullRequestData={setFullRequestData} setCurrentPage={setCurrentPage} viewFullRequest={viewFullRequest} setViewFullRequest={setViewFullRequest}/>
+<ReferralLabView currentPage={currentPage} fullRequestData={fullRequestData} setFullRequestData={setFullRequestData} setCurrentPage={setCurrentPage} viewFullRequest={viewFullRequest} setViewFullRequest={setViewFullRequest}/>
 
 
 
 
-{currentPage === 'fullRequestView' && fullRequestData && (
-    <Fullrequestview fullRequestData={fullRequestData} />
-)}
+
+
 
 </>
 
 )
+
 
 }
 

@@ -14,8 +14,9 @@ import API_URL from '../services/api';
 
 import {Search} from 'lucide-react'
 
-function ReferralLabTable({currentPage, setCurrentPage, setViewFullRequest, setFullRequestData}){
+function ReferralLabTable({currentPage, setCurrentPage, setViewFullRequest, setFullRequestData, fullRequestData}){
 
+let tableKey=0;
 const [hospitalRequests, setHospitalRequests] = useState('');
 const [tableData, setTableData] = useState ('');
 const [searchTerm, setSearchTerm] = useState('');
@@ -29,11 +30,6 @@ const [fullRequestView, setFullRequestView] = useState({
 
 const [filterStatus, setFilterStatus] = useState('Incomplete')
 
-useEffect(() => {
-
-
-},[hospitalRequests, searchResults, currentPage, tableData]);
-
 const sampleStatusImages = {
     "Request Received" : requestReceived,
     "Sample Received": sampleReceived,
@@ -41,6 +37,12 @@ const sampleStatusImages = {
     "Completed": complete
 
 }
+
+useEffect(() => {
+
+
+},[hospitalRequests, searchResults, currentPage, tableData, fullRequestData]);
+
 
 function determineRequestStatus(requestStatus){
     return sampleStatusImages[requestStatus.trim()]
@@ -50,9 +52,9 @@ async function searchHospitalOutstandingRequests(event){
 event.preventDefault();
 setTableData('')    
 
-    const functionToken = await getAuth0Token();
+const functionToken = await getAuth0Token();
 
-    const search = await fetch(`${API_URL}/api/tableRequestSearch`,{ //this function uses the fetch API to send a POST request to the backend server at the specified URL. It sends the formData object as a JSON string in the request body, along with the appropriate headers to indicate that the content type is JSON.
+const search = await fetch(`${API_URL}/api/tableRequestSearch`,{ //this function uses the fetch API to send a POST request to the backend server at the specified URL. It sends the formData object as a JSON string in the request body, along with the appropriate headers to indicate that the content type is JSON.
     method:"POST",
     headers:{
         "Content-Type": "application/json",
@@ -65,33 +67,24 @@ setTableData('')
 
     const result = await search.json()
 
-    setSearchResults(result)
+    console.log(result, "This is result for fullRequestData")
 
+    setSearchResults(result)
 
 }
 
 
 
 async function requestViewIdentifier(requestId, patientId){
-
+console.log(requestId, patientId, "at request view identifier")
 
     if (patientId !== null && requestId !== null ){
     setFullRequestView({patientId, requestId})
-
-
     }
 
 }
 
-
-
 useEffect(() =>{
-requestViewIdentifier()
-
-},[] );
-
-useEffect(() =>{
-
 
 loadHospitalRequests();
 async function loadHospitalRequests(){
@@ -114,16 +107,12 @@ if (currentPage === 'laboratoryWorkload'){
 
 const result = await response.json();
 
-
-
 setHospitalRequests(result);
 
-
-
 }
 }
 
-}, [currentPage, filterStatus, searchResults] );
+}, [filterStatus, searchResults] );
 
 useEffect(()=>{
     
@@ -131,8 +120,10 @@ useEffect(()=>{
 
 if (searchResults){
 
+
     return searchResults.SearchResults.map((item) => (
-        <tr key={item.patients_id} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
+    <tbody>
+    <tr key={tableKey++} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
       <td>{item.forename} {item.surname}</td>
       <td>{item.hospitalname}</td>
       <td>{item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="testReqImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
@@ -140,6 +131,7 @@ if (searchResults){
       <td>{item.daterequested} {item.timerequested}</td>
       <td> <img src={determineRequestStatus(item.request_status)}/>  </td>
     </tr>
+    </tbody>
     
     )
     
@@ -147,16 +139,12 @@ if (searchResults){
 
     
  }else if (hospitalRequests) {
-
-   hospitalRequests.forEach((item) => {
-   
-
+hospitalRequests.forEach((item) => {
  });
 
   return hospitalRequests.map((item) => (
-
-    
-    <tr key={item.id} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
+    <tbody>
+    <tr key={tableKey++} className="requestRow" onClick={() => requestViewIdentifier(item.id, item.patients_id)}>
       <td>{item.forename} {item.surname}</td>
       <td>{item.hospitalname}</td>
       <td> {item.testrequested === 'Antibody identification with phone call' ? (<img className="testReqImg" src={abidImage}/> ) : item.testrequested === "Antibody identification and crossmatch" ? (<img className="testReqImg" src={xmImage}/>) : item.testrequested === "Antibody identification and elution with phone call" ? (<img className="Elution_Image" src={elutionImage}/>) : null} </td>
@@ -164,8 +152,7 @@ if (searchResults){
       <td>{item.daterequested} {item.timerequested}</td>
       <td><img src={determineRequestStatus(item.request_status)} alt="yeet"/>  </td>
     </tr>
-
-    
+    </tbody>
   ));
 
 
@@ -186,10 +173,14 @@ useEffect(()=>{
 
   async function loadFullRequestView(){
 
+    console.log("Function is running")
+
     const functionToken = await getAuth0Token();
     
       if (fullRequestView.patientId != null && fullRequestView.requestId != null){
          
+        console.log(fullRequestView.patientId, "Patient id at loading")
+        console.log(fullRequestView.requestId, "requestId At loading")
 
            const fullRequestViewDbQuery = await fetch(`${API_URL}/api/getformData/fullRequestView`,{
 
@@ -210,16 +201,11 @@ useEffect(()=>{
         setCurrentPage('fullRequestView')
           }
       
-    
-
      }
 
 },[fullRequestView])
 
 
-useEffect(() => {
-
-},[filterStatus]);
 
 
 
@@ -270,14 +256,9 @@ return (
                 <th id="noOfUnits"> No of units required </th>
                 <th id="dateAndTimeRequired"> Date/Time Required </th>
                 <th id="status"> Status </th>
-                
             </tr>
             </thead>
-
-            <tbody id="tableData"> 
                 {tableData}
-            </tbody>
-
         </table>
 
         
