@@ -37,7 +37,7 @@ return(
     }
 
     {viewFullRequest && fullRequestData && (
-    <Fullrequestview fullRequestData={fullRequestData} />
+    <Fullrequestview fullRequestData={fullRequestData} userInfo={userInfo} />
     )}
 
     </div>

@@ -115,7 +115,7 @@ return (
         <table className="requestsTable">
         <thead className="header">
         <tr>
-            <th> ID </th>
+            <th> Entry No </th>
             <th> Action </th>
             <th> Reason </th>
             <th> User </th>

@@ -33,10 +33,10 @@ const hospitalLabConfiguration = {
 
 
 
-  function decideNavBarStateBasedOnUser(userInfo){
+  function decideNavBarStateBasedOnUser(){
+console.log("userInfo at NavBarState", userInfo)
 
-
-  if (userInfo.userInfo.job_role.includes('Hospital')){
+  if (userInfo.job_role.includes('Hospital')){
       return(
 
 <div id="headerButtons" className="headerButtons">
@@ -62,7 +62,7 @@ const hospitalLabConfiguration = {
         
       
 
-  }else if(userInfo.userInfo.job_role.includes('BMS-ReferralLab')){
+  }else if(userInfo.job_role.includes('BMS-ReferralLab')){
     return (
 
       <div id="headerButtons" className="headerButtons">
@@ -99,7 +99,7 @@ return(
    {decideNavBarStateBasedOnUser(userInfo)}
 
       <div id="profilePictureContainer" className="profilePictureContainer">
-      <a> <img id="profilePicture" src={userInfo ? userInfo.userInfo.profile_picture : null} alt="Profile Picture" className="profilePicture" onClick= {() => setProfileMenu(!profileMenu)} />  </a>
+      <a> <img id="profilePicture" src={userInfo ? userInfo.profile_picture : null} alt="Profile Picture" className="profilePicture" onClick= {() => setProfileMenu(!profileMenu)} />  </a>
 
     </div>
     </div>
@@ -111,19 +111,19 @@ return(
     <div id="profileInfoShort" className={profileMenu === true ? "profileInfoShort" : "profileInfoShortInactive"} > 
 
        <div id="nameSignIn" className="nameSignIn">
-            <span> <img src={userInfo ? userInfo.userInfo.profile_picture : null} alt="Profile Picture"/>  </span>
-            <span> <strong> {userInfo ? userInfo.userInfo.full_name: null} </strong> </span>
+            <span> <img src={userInfo ? userInfo.profile_picture : null} alt="Profile Picture"/>  </span>
+            <span> <strong> {userInfo ? userInfo.full_name: null} </strong> </span>
             <span> <p> Signed in </p> </span>
             </div>
 
             <div id="workplace" className="workplace">
             <h4> WORKPLACE </h4>
-            <span> <img src={workPlaceIcon} alt="Workplace Icon"/>  {userInfo ? userInfo.userInfo.workplacename : ""}  </span>
+            <span> <img src={workPlaceIcon} alt="Workplace Icon"/>  {userInfo ? userInfo.workplacename : ""}  </span>
             </div>
 
             <div id="role" className="role">
             <h4> ROLE </h4>
-            <span> <img src={roleIcon} alt="Role Icon"/>  {userInfo ? userInfo.userInfo.job_role : ""} </span>
+            <span> <img src={roleIcon} alt="Role Icon"/>  {userInfo ? userInfo.job_role : ""} </span>
             </div>
             
             <div className="signOutBorder"> </div>

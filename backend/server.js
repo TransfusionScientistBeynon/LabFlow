@@ -571,8 +571,6 @@ app.post('/api/formSubmit', auth, async (req, res) => {
 
   const pageData = req.body; // Get the form data from the request body
 
-
-
   await checkFormDataComplete(pageData)
 
   async function checkFormDataComplete(pageData){
@@ -828,11 +826,7 @@ let invalidFields = []
     }
 
  });
-  
- 
 
-
-  //Takes all the values from value Check.
 
  await formValidationResultHandler(areMandatoryFieldsComplete, areCompletedFieldsValid, requiredFields, completedFieldsIteration, invalidFields, invalidErrorMessages)
 
@@ -842,7 +836,7 @@ async function formValidationResultHandler(areMandatoryFieldsComplete, areComple
 
   if (areMandatoryFieldsComplete && areCompletedFieldsValid){
 
-     const checkForMerges = await checkForPossibleMergeEvents()
+     const checkForMerges = await checkForPossibleMergeEvents();
  
 
     if (!checkForMerges.success){
@@ -854,13 +848,14 @@ async function formValidationResultHandler(areMandatoryFieldsComplete, areComple
     
   if (typeof pageData.mergeRequestDecision !== 'number'){
   
-  
+
     
    const patientExists = await checkIfPatientExists();
 
-    if (patientExists.success){
+  if (patientExists.success){
 
       const checkRequestAddedToExistingPatient = await addRequestToExistingPatient(patientExists.KnownPatient.id, pageData)
+     
 
       return res.status(200).json({
         success: true,
@@ -894,6 +889,13 @@ async function formValidationResultHandler(areMandatoryFieldsComplete, areComple
       const checkRequestInsertedIntoDatabase =  await insertRequestIntoDatabase(patientDemoData, workplaceId, workplaceName)
 
       if (checkRequestInsertedIntoDatabase.success){
+
+        const user = req.auth.sub
+        const action = "New request inserted into database"
+        const reason = "User submitted new request"
+        
+        const checkAuditTrailUpdate = updateAuditTrailOnFormSubmission(checkRequestInsertedIntoDatabase.patientId, checkRequestInsertedIntoDatabase.requestId, action, reason, user)
+        
         return res.status(200).json({
 
             success: true,
@@ -934,6 +936,7 @@ async function formValidationResultHandler(areMandatoryFieldsComplete, areComple
   }
 
   }else{
+
     return res.status(200).json({
       success: true,
       message: "Attached request to patient user selected",
@@ -981,6 +984,7 @@ async function checkIfPatientExists () {
     hospital_number IS NOT DISTINCT FROM $4
     OR 
     nhs_number IS NOT DISTINCT FROM $5 
+    RETURNING id
   )
     `,
     [pageData.forename, pageData.surname, pageData.date_of_birth, pageData.hospital_number, pageData.nhs_number]
@@ -992,7 +996,8 @@ async function checkIfPatientExists () {
 
     return{
       success: false,
-      message: "Patient Doesn't exist in Database"
+      message: "Patient Doesn't exist in Database",
+      patientsId: id
 
     }
   }else if(databaseLookup.rows.length >0){
@@ -1054,7 +1059,7 @@ if (pageData.mergeRequestDecision === ''){
   )
 
 
-  if(databaseLookup.rows.length >0) {
+  if(databaseLookup.rows.length > 0) {
     return{
       success: false,
       message: "Potential merge request located",
@@ -1062,6 +1067,7 @@ if (pageData.mergeRequestDecision === ''){
 
     }
   }else{
+    
     return{
       success: true
 
@@ -1090,7 +1096,20 @@ if (pageData.mergeRequestDecision === ''){
     const patientToMerge = pageData.mergeRequestDecision
     const wasPatientAdded = await addRequestToExistingPatient(patientToMerge, pageData)
 
+      
+
+      
     if (wasPatientAdded.success){
+
+    const action = "New request submitted"
+    const reason = "User created new request"
+    const user = req.auth.sub
+
+    console.log("WasPatientAdded" , wasPatientAdded)
+    
+    const checkAuditTrailUpdated = await updateAuditTrailOnFormSubmission(wasPatientAdded.patientsId, wasPatientAdded.requestId, action, reason, user);
+
+
       return{
         success:true
         
@@ -1251,7 +1270,9 @@ async function insertRequestIntoDatabase(patientDemoData, workplaceId, workplace
    return{
     success: true,
     message: "Request successfully submitted into the database",
-    successfulSubmissionState: true
+    successfulSubmissionState: true,
+    patientId: patientId,
+    requestId: requestData.rows[0].id
 
    }
 
@@ -1350,7 +1371,9 @@ async function addRequestToExistingPatient(patientToMerge, pageData){
   return {
     success:true,
     message: "Request added to an existing patient",
-    code: "ADDED_REQUEST_TO_EXISTING_PATIENT"
+    code: "ADDED_REQUEST_TO_EXISTING_PATIENT",
+    patientsId: patientId,
+    requestId: insertRequestIntoExistingPatient.rows[0].id
 
   }
 
@@ -1371,6 +1394,26 @@ async function addRequestToExistingPatient(patientToMerge, pageData){
 }
 
 });
+
+async function updateAuditTrailOnFormSubmission(patientId, requestId, action, reason, user){
+  
+  try{
+  const insertDb = await db.query(`INSERT INTO audit_log (patients_id, request_id, action, reason, changed_by)
+  values ($1, $2, $3, $4, $5)`, 
+  [patientId, requestId, action, reason, user ]
+  )
+
+  return{
+    success:true
+
+  }
+
+}catch(error){
+  console.error(error);
+
+}
+
+}
 
 app.post("/api/tableRequestSearch", auth, async (req,res) =>{
 
@@ -1690,6 +1733,7 @@ async function checkStatusOfCurrentRequest(patientId, requestId){
 async function checkStatusChangeValid(userAction, patientId, requestId, currentStatus){
 
   const userActionTranslation = {
+    "Receipt Sample": "Sample Received",
     "Start Testing" : "Sample in Progress",
     "Finish Testing" : "Completed"
 
@@ -1784,6 +1828,8 @@ async function updateRequestStatus(patientId, requestId, statusChange){
 }
 
 async function updateStatusChangeInAuditTrail(userSub, statusChangedFrom, statusChangedTo, patientId, request){
+ 
+  try{
   const reasonsForChange = ["Sample Received", "Testing started", "Testing Finished"]
 
   const action = `User status update from "${statusChangedFrom}" to  "${statusChangedTo}"`
@@ -1799,6 +1845,24 @@ async function updateStatusChangeInAuditTrail(userSub, statusChangedFrom, status
     [patientId, request, action, reason, userSub]
 
   )
+
+  return{
+    success:true,
+    message:"Audit trail updated with status changes"
+
+  }
+
+}catch(error){
+  console.error(error)
+
+  return{
+    success:false,
+    message: "Failed to update audit trail at status change",
+    error: error
+
+  }
+
+} 
 
 }
 
@@ -1828,7 +1892,16 @@ if (userRole.includes("BMS-ReferralLab")){
 
       if (requestStatusUpdated.success){
             
-      const statusChangeUpdatedInAuditTrail = updateStatusChangeInAuditTrail(req.auth.sub, requestStatusUpdated.currentStatus, requestStatusUpdated.statusChangedTo, patientId, requestId)
+      const statusChangeUpdatedInAuditTrail = await updateStatusChangeInAuditTrail(req.auth.sub, requestStatusUpdated.currentStatus, requestStatusUpdated.statusChangedTo, patientId, requestId)
+      console.log(statusChangeUpdatedInAuditTrail)
+        if (statusChangeUpdatedInAuditTrail.success){
+          return res.status(200).json({
+            success:true,
+            message:"Status change successfully updated in audit trail"
+
+          })
+
+        }
 
       }else{
         return res.status(400).json({

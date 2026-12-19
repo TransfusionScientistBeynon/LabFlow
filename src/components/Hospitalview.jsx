@@ -26,7 +26,7 @@ return(
  <div>
 
     {!viewFullRequest &&
-    <Hospitaltable currentPage={currentPage} setCurrentPage={setCurrentPage} setViewFullRequest={setViewFullRequest} setFullRequestData={setFullRequestData}/>
+    <Hospitaltable currentPage={currentPage} setCurrentPage={setCurrentPage} setViewFullRequest={setViewFullRequest} setFullRequestData={setFullRequestData} userInfo={userInfo}/>
     }
 
     </div>

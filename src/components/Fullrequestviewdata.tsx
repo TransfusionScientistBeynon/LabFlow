@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import ClinicalBadge from './ClinicalBadge'
 import API_URL from '../services/api';
+import {retrieveUserInfo} from '../services/userInfoService';
 
 import {
     Hospital,
@@ -41,21 +42,24 @@ type fullRequestInformationProps = {
 
 }
 
-function Fullrequestviewdata({fullRequestInformation} : fullRequestInformationProps) {
 
-    console.log("This is full request Information", fullRequestInformation)
-
+function Fullrequestviewdata({userInfo, fullRequestInformation} : {userInfo:any;} & fullRequestInformationProps) {
+console.log(userInfo)
 const requestId = fullRequestInformation.id
 const patientId = fullRequestInformation.patients_id
 
+
+
 determineStatusUpdateButton()
 function determineStatusUpdateButton(){
-
+    console.log(userInfo, "UserInfo at function...")
+    if (userInfo.job_role.includes("BMS-ReferralLab")){
+    
     const statuses = ["Request Received", "Sample Received", "Sample in Progress", "Completed"]
 
     const orderOfStatusTransition = ["Request Received", "Sample Received", "Sample in Progress", "Completed"]
 
-    const userActions = ["", "Start Testing", "Finish Testing"]
+    const userActions = ["Receipt Sample", "Start Testing", "Finish Testing"]
 
     const statusToReturn = statuses.findIndex((item)=> {
         return item === fullRequestInformation.request_status
@@ -64,12 +68,16 @@ function determineStatusUpdateButton(){
 
     console.log("This is status to return", statusToReturn)
 
-    if (statusToReturn !== 0 || statusToReturn !== 3){
+    if (statusToReturn !== 3){
         return(
             <button className="button" type="submit" onClick={()=> submitStatusChange(userActions[statusToReturn])}> {userActions[statusToReturn]} </button>
         )  
+    }
+        
 
     }
+
+    
 
 }
 
@@ -93,7 +101,7 @@ function determineStatusUpdateButton(){
     console.log(serverResponse, "Response of server")
 
     if (serverResponse.success){
-       // window.location.reload()
+       window.location.reload()
 
     }
     }

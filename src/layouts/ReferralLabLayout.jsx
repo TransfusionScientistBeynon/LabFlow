@@ -4,26 +4,19 @@ import { useState, useEffect } from 'react';
 
 import Navbar from '../components/Navbar';
 
-import Fullrequestview from '../components/Fullrequestview';
-
 import {retrieveUserInfo} from '../services/userInfoService';
 
 import ReferralLabView from '../components/ReferralLabView';
 
 
 
-function ReferralLabLayout(userInfo, setUserInfo) {
-
-
+function ReferralLabLayout({userInfo}) {
 
 const [currentPage, setCurrentPage] = useState("laboratoryWorkload");
 const [fullRequestData, setFullRequestData] = useState(null);
 const [viewFullRequest, setViewFullRequest] = useState(false);
 
-
-
 useEffect (() => {
-
 
 
 },[currentPage]
@@ -43,12 +36,12 @@ useEffect (() => {
 <Navbar
   currentPage={currentPage}
   setCurrentPage={setCurrentPage}
-  userInfo = {userInfo}
+  userInfo={userInfo}
   setViewFullRequest={setViewFullRequest}
   
 />
 
-<ReferralLabView currentPage={currentPage} fullRequestData={fullRequestData} setFullRequestData={setFullRequestData} setCurrentPage={setCurrentPage} viewFullRequest={viewFullRequest} setViewFullRequest={setViewFullRequest}/>
+<ReferralLabView currentPage={currentPage} fullRequestData={fullRequestData} setFullRequestData={setFullRequestData} setCurrentPage={setCurrentPage} viewFullRequest={viewFullRequest} setViewFullRequest={setViewFullRequest} userInfo={userInfo}/>
 
 
 

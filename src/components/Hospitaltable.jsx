@@ -16,30 +16,6 @@ import {Search} from 'lucide-react'
 
 function Hospitaltable({currentPage, setCurrentPage, setViewFullRequest, setFullRequestData}){
 
-    const objects = {
-        people: "James, sally" ,
-        cars: "mazda, mercedes",
-        food: "apples, bananas",
-
-    }
-
-    const entries = Object.entries(objects) // creates an array into two parts into property + value
-
-    console.log(entries)
-
-    const mapping = entries.map(([key, value]) => {
-        return {key, value}
-
-    })
-
-    const cars = mapping.find((item) => {
-
-
-        return item.value.includes('mazda') 
-    })
-
-    console.log(cars)
-
 const [hospitalRequests, setHospitalRequests] = useState('');
 const [tableData, setTableData] = useState ('');
 const [searchTerm, setSearchTerm] = useState('');

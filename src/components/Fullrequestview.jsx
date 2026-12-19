@@ -16,13 +16,13 @@ import {
 
 
 
-function Fullrequestview(fullRequestData){
+function Fullrequestview({fullRequestData, userInfo}){
+console.log(userInfo, "This is info at fullRequestView not data")
 
 
+console.log("This is full request Data", fullRequestData)
 
-console.log("This is full request Data", fullRequestData.fullRequestData)
-
-const fullRequestInformation = fullRequestData.fullRequestData
+const fullRequestInformation = fullRequestData
 
 const [communicationLog, setCommunicationLog] = useState(false)
 
@@ -105,16 +105,17 @@ return (
 
     <div id="actionButtons">
         <button className="actionsButton" onClick={communicationLogButtonHandler}> Add Communication Entry </button>
+
         <button id="communicationLogButton" type="button" value="View Communication Log" className="actionsButton" onClick={communicationViewButtonHandler}> Communication Log </button>
         <button id="auditTrailButton" type="button" value="Audit Trail View" className="actionsButton" onClick={auditTrailButtonHandler}> Audit Trail </button>     
     </div>
 
     {communicationLog && <Addcommunication setCommunicationLog={setCommunicationLog} communicationLog = {communicationLog} fullRequestData = {fullRequestData}/>}
 
-    {viewCommunications && <Communicationlog patientId={fullRequestData.fullRequestData.patients_id} requestId={fullRequestData.fullRequestData.id}/>}
+    {viewCommunications && <Communicationlog patientId={fullRequestData.patients_id} requestId={fullRequestData.id}/>}
     
 
-    {!viewCommunications && !auditTrailView && !communicationLog && <Fullrequestviewdata fullRequestInformation={fullRequestInformation}/>} 
+    {!viewCommunications && !auditTrailView && !communicationLog && <Fullrequestviewdata fullRequestInformation={fullRequestInformation} userInfo={userInfo}/>} 
 
     {auditTrailView && <Viewaudittrail requestId={fullRequestInformation.id} />}
 

@@ -13,7 +13,9 @@ import Failedsubmission from '../components/Failedsubmission';
 import {retrieveUserInfo} from '../services/userInfoService';
 
 
-function HospitalLayout(userInfo, setUserInfo) {
+function HospitalLayout({userInfo}) {
+
+  console.log("User info at hospitalLayout", userInfo)
 
 
 const [currentPage, setCurrentPage] = useState("new");
@@ -25,30 +27,6 @@ const [unsuccessfulSubmission, setUnsuccessfulSubmission] = useState (false);
 
 const [fullRequestData, setFullRequestData] = useState(null);
 
-
-
-useEffect(() => {
-
-async function fetchUser(){
-
-  try {
-    const userInformation = await retrieveUserInfo();
-
-    console.log(userInformation.user, "This is userInformatin")
-    setUserInfo(userInformation.user)
-
-     
-
-  } catch (error) {
-    console.error("An error has occurred", error)
-  }
-
-}
-  fetchUser();
-  
-}
-  
-, [] )
 
 useEffect (() => {
 
@@ -71,7 +49,7 @@ useEffect (() => {
 <Navbar
   currentPage={currentPage}
   setCurrentPage={setCurrentPage}
-  userInfo = {userInfo}
+  userInfo={userInfo}
   
 />
 
@@ -100,7 +78,7 @@ useEffect (() => {
 />}
 
 {currentPage === 'fullRequestView' && fullRequestData && (
-    <Fullrequestview fullRequestData={fullRequestData} />
+    <Fullrequestview fullRequestData={fullRequestData} userInfo={userInfo} />
 )}
 
 
