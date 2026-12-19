@@ -1201,9 +1201,19 @@ async function insertRequestIntoDatabase(patientDemoData, workplaceId, workplace
  
 
   const patientId = patientDemoData.rows[0].id;
-  const telephoneNumber = 0;
 
   try{
+
+  const locatePhoneNumber= await db.query(
+    `SELECT telephone_number_routine_hours FROM workplaces 
+    
+    WHERE workplaces.id = $1`,
+    [workplaceId]
+
+  )
+
+  const telephoneNumber = locatePhoneNumber.rows[0].telephone_number_routine_hours
+  console.log(telephoneNumber)
 
    const requestData = await db.query(
   `INSERT INTO requests (
@@ -1277,6 +1287,7 @@ async function insertRequestIntoDatabase(patientDemoData, workplaceId, workplace
    }
 
   }catch (error){
+     console.error(error)
     return{
       success: false,
       message: "Failed to insert the request into the database",

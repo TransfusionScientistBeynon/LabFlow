@@ -6,7 +6,9 @@ import API_URL from '../services/api';
  import xmImage from '../assets/Images/abid-xm.svg'
  import elutionImage from '../assets/Images/Elution_Icon.svg'
 
- import requestReceived from '../assets/Images/sample-transport.svg'
+
+
+  import requestReceived from '../assets/Images/sample-transport.svg'
  import sampleReceived from '../assets/Images/Sample_Received.svg'
  import sampleInProgress from '../assets/Images/testing-progress.svg'
  import complete from '../assets/Images/testing-complete.svg'
@@ -31,7 +33,7 @@ const sampleStatusImages = {
     "Request Received" : requestReceived,
     "Sample Received": sampleReceived,
     "Sample in Progress": sampleInProgress,
-    "Complete": complete
+    "Completed": complete
 
 }
 
